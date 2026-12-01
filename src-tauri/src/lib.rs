@@ -1,7 +1,12 @@
+mod db;
+mod target;
+
 use serde::Serialize;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::time::Duration;
 use tauri::ipc::Channel;
+use tauri::{AppHandle, Emitter, Manager};
 use tokio::process::Command;
 use tokio::sync::Semaphore;
 
@@ -452,12 +457,222 @@ mod tests {
     }
 }
 
+// ---------- 定时任务与历史记录 ----------
+
+fn now_string() -> String {
+    chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string()
+}
+
+fn validate_hhmm(s: &str) -> Result<(), String> {
+    let (h, m) = s.split_once(':').ok_or("时间格式应为 HH:MM")?;
+    let h: u32 = h.trim().parse().map_err(|_| "小时无效".to_string())?;
+    let m: u32 = m.trim().parse().map_err(|_| "分钟无效".to_string())?;
+    if h > 23 || m > 59 {
+        return Err("时间超出范围（00:00 - 23:59）".into());
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn list_tasks(state: tauri::State<'_, db::DbState>) -> Result<Vec<db::Task>, String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    db::list_tasks(&conn).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn create_task(
+    state: tauri::State<'_, db::DbState>,
+    name: String,
+    target_expr: String,
+    timeout_ms: i64,
+    concurrency: i64,
+    daily_time: String,
+) -> Result<i64, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("任务名称不能为空".into());
+    }
+    // 目标表达式必须能解析，避免存入无法执行的任务
+    target::parse_target(&target_expr)?;
+    validate_hhmm(&daily_time)?;
+
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    db::create_task(
+        &conn,
+        name,
+        target_expr.trim(),
+        timeout_ms.clamp(100, 10000),
+        concurrency.clamp(1, 256),
+        &daily_time,
+        &now_string(),
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn delete_task(state: tauri::State<'_, db::DbState>, id: i64) -> Result<(), String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    db::delete_task(&conn, id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn set_task_enabled(
+    state: tauri::State<'_, db::DbState>,
+    id: i64,
+    enabled: bool,
+) -> Result<(), String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    db::set_enabled(&conn, id, enabled).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn query_runs(
+    state: tauri::State<'_, db::DbState>,
+    from: String,
+    to: String,
+    task_id: Option<i64>,
+) -> Result<Vec<db::RunSummary>, String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    db::query_runs(&conn, &from, &to, task_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn rank_ips(
+    state: tauri::State<'_, db::DbState>,
+    from: String,
+    to: String,
+    task_id: Option<i64>,
+) -> Result<Vec<db::IpRank>, String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    db::rank_ips(&conn, &from, &to, task_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn run_task_now(app: AppHandle, id: i64) -> Result<(), String> {
+    let task = {
+        let state = app.state::<db::DbState>();
+        let conn = state.0.lock().map_err(|e| e.to_string())?;
+        let found = db::list_tasks(&conn)
+            .map_err(|e| e.to_string())?
+            .into_iter()
+            .find(|t| t.id == id)
+            .ok_or("任务不存在")?;
+        found
+    };
+    execute_task(&app, task).await?;
+    let _ = app.emit("task-finished", ());
+    Ok(())
+}
+
+/// 单条结果落库（独立函数，避免 MutexGuard 与异步作用域交错）
+fn record_result(app: &AppHandle, run_id: i64, task_id: i64, r: &PingResult, stamp: &str) {
+    let state = app.state::<db::DbState>();
+    let locked = state.0.lock();
+    if let Ok(conn) = locked {
+        let _ = db::insert_result(
+            &conn,
+            run_id,
+            task_id,
+            &r.ip,
+            r.alive,
+            r.rtt_ms,
+            r.ttl.map(|t| t as i64),
+            stamp,
+        );
+    }
+}
+
+/// 执行任务：解析目标 → 并发 ping → 逐条落库 → 汇总
+async fn execute_task(app: &AppHandle, task: db::Task) -> Result<(), String> {
+    let ips = target::parse_target(&task.target)?;
+    let started = now_string();
+
+    let run_id = {
+        let state = app.state::<db::DbState>();
+        let conn = state.0.lock().map_err(|e| e.to_string())?;
+        let id = db::start_run(&conn, task.id, &started).map_err(|e| e.to_string())?;
+        id
+    };
+
+    let semaphore = Arc::new(Semaphore::new(task.concurrency.clamp(1, 256) as usize));
+    let mut handles = Vec::with_capacity(ips.len());
+    for ip in ips.iter().cloned() {
+        let permit = semaphore.clone();
+        let timeout = task.timeout_ms.clamp(100, 10000) as u32;
+        handles.push(tokio::spawn(async move {
+            let _guard = permit.acquire().await;
+            ping_one(&ip, timeout).await
+        }));
+    }
+
+    let mut online: i64 = 0;
+    for handle in handles {
+        if let Ok(r) = handle.await {
+            if r.alive {
+                online += 1;
+            }
+            let stamp = now_string();
+            record_result(app, run_id, task.id, &r, &stamp);
+        }
+    }
+
+    let finished = now_string();
+    let state = app.state::<db::DbState>();
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    db::finish_run(&conn, run_id, task.id, &finished, ips.len() as i64, online)
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// 每 60 秒检查一次到期任务
+async fn scheduler_loop(app: AppHandle) {
+    tokio::time::sleep(Duration::from_secs(10)).await;
+    loop {
+        let now = chrono::Local::now();
+        let today = now.format("%Y-%m-%d").to_string();
+        let hhmm = now.format("%H:%M").to_string();
+
+        let due = {
+            let state = app.state::<db::DbState>();
+            let tasks = match state.0.lock() {
+                Ok(conn) => db::due_tasks(&conn, &today, &hhmm).unwrap_or_default(),
+                Err(_) => Vec::new(),
+            };
+            tasks
+        };
+
+        for task in due {
+            let _ = execute_task(&app, task).await;
+            let _ = app.emit("task-finished", ());
+        }
+
+        tokio::time::sleep(Duration::from_secs(60)).await;
+    }
+}
+
 pub fn run() {
     tauri::Builder::default()
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&dir)?;
+            let conn = db::open(&dir.join("netscan.db"))?;
+            app.manage(db::DbState(std::sync::Mutex::new(conn)));
+
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move { scheduler_loop(handle).await });
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             get_network_interfaces,
             scan_ip_addresses,
             scan_ports,
+            list_tasks,
+            create_task,
+            delete_task,
+            set_task_enabled,
+            query_runs,
+            rank_ips,
+            run_task_now,
             greet
         ])
         .run(tauri::generate_context!())

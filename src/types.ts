@@ -20,3 +20,30 @@ export interface ScanEvent {
   total: number;
   result: PingResult | null;
 }
+
+export interface ScanTask {
+  id: number;
+  name: string;
+  target: string;
+  timeoutMs: number;
+  concurrency: number;
+  dailyTime: string;
+  enabled: boolean;
+  lastRunAt: string | null;
+}
+
+export interface RunSummary {
+  id: number;
+  taskId: number;
+  taskName: string;
+  startedAt: string;
+  total: number;
+  online: number;
+}
+
+export interface IpRank {
+  ip: string;
+  onlineTimes: number;
+  totalRuns: number;
+  lastSeen: string | null;
+}

@@ -10,7 +10,9 @@
 4. **结果排序**：点击表头可按 IP、状态、响应时间排序，支持升序 / 降序 / 恢复原始顺序三态切换。
 5. **主题切换**：支持浅色 / 深色 / 跟随系统三种模式，选择持久化保存，跟随系统时会响应系统配色变化。
 6. **端口探测**：TCP 连接探测，支持 IP 段 × 端口范围组合（如 `192.168.1.0/24` 配 `22,80,443`），区分**开放 / 关闭（主机拒绝）/ 过滤（超时）**三态，可导出 CSV；内置常用端口预设。
-7. **只读安全**：仅发送 ICMP Echo 与 TCP 连接请求，不修改任何网络配置。
+7. **定时任务**：为固定目标设置每天执行时间和扫描，结果自动写入本地 SQLite（`%APPDATA%\com.netscan.client\netscan.db`）；应用运行期间每 60 秒检查一次到期任务，当天已执行则不重复。
+8. **历史统计**：按日期范围（含近 7 天 / 近 30 天 / 今天快捷选择）与任务筛选，汇总**每个 IP 的在线次数排行**、在线率、最后在线时间，并列出每次执行记录。
+9. **只读安全**：仅发送 ICMP Echo 与 TCP 连接请求，不修改任何网络配置。
 
 ## IP 段输入格式
 
@@ -65,8 +67,10 @@ npm run tauri build
 ```
 netscan-client/
 ├── src/                      # React 前端
-│   ├── App.tsx               # 主界面（本机网络 / IP 段扫描 / 端口探测）
+│   ├── App.tsx               # 主界面与页签调度
 │   ├── PortScan.tsx          # 端口探测面板
+│   ├── Tasks.tsx             # 定时任务管理
+│   ├── Stats.tsx             # 历史统计与排行
 │   ├── ipRange.ts            # IP 段解析与网卡 CIDR 推算
 │   ├── portRange.ts          # 端口解析与预设
 │   ├── types.ts              # TypeScript 类型定义
@@ -74,7 +78,9 @@ netscan-client/
 ├── src-tauri/                # Rust 后端
 │   ├── src/
 │   │   ├── main.rs           # 程序入口
-│   │   └── lib.rs            # 命令：网卡读取 / Ping 扫描 / 端口探测
+│   │   ├── lib.rs            # 命令注册、IP/端口扫描、调度循环
+│   │   ├── db.rs             # SQLite 数据层（任务/执行记录/结果）
+│   │   └── target.rs         # 目标表达式解析（Rust 侧）
 │   ├── tauri.linux.conf.json
 │   ├── tauri.macos.conf.json
 │   ├── capabilities/         # Tauri 权限配置

@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { MAX_HOSTS, ifaceToCidr, ipToInt, parseIpRange } from "./ipRange";
 import PortScan from "./PortScan";
+import Stats from "./Stats";
+import Tasks from "./Tasks";
 import type { InterfaceInfo, PingResult, ScanEvent } from "./types";
 
-type Tab = "interfaces" | "scanner" | "ports";
+type Tab = "interfaces" | "scanner" | "ports" | "tasks" | "stats";
 type SortKey = "ip" | "status" | "rtt";
 type SortDir = "asc" | "desc";
 type ThemeMode = "light" | "dark" | "system";
@@ -103,6 +105,18 @@ function App() {
             >
               端口探测
             </button>
+            <button
+              className={tab === "tasks" ? "tab active" : "tab"}
+              onClick={() => setTab("tasks")}
+            >
+              定时任务
+            </button>
+            <button
+              className={tab === "stats" ? "tab active" : "tab"}
+              onClick={() => setTab("stats")}
+            >
+              历史统计
+            </button>
           </nav>
 
           <div className="theme-switch" role="group" aria-label="主题模式">
@@ -180,8 +194,12 @@ function App() {
             pendingScan={pendingScan}
             onPendingConsumed={() => setPendingScan(null)}
           />
-        ) : (
+        ) : tab === "ports" ? (
           <PortScan />
+        ) : tab === "tasks" ? (
+          <Tasks />
+        ) : (
+          <Stats />
         )}
       </main>
 

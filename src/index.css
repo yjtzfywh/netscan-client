@@ -658,6 +658,60 @@ body {
   cursor: not-allowed;
 }
 
+/* ---------- 定时任务 / 历史统计 ---------- */
+.alert.success {
+  background: var(--online-bg);
+  color: var(--online);
+  border: 1px solid var(--online);
+}
+
+.task-list {
+  max-height: 320px;
+}
+
+.row-actions {
+  display: flex;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.link-btn.danger {
+  color: var(--error-text);
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin: 22px 0 10px;
+}
+
+.rate-bar {
+  display: inline-block;
+  width: 72px;
+  height: 6px;
+  background: var(--progress-track);
+  border-radius: 3px;
+  overflow: hidden;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.rate-fill {
+  height: 100%;
+  background: var(--accent-strong);
+}
+
+.rate-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: "Cascadia Code", "Consolas", monospace;
+}
+
+.quick-range {
+  width: auto;
+}
+
 .footer {
   display: flex;
   justify-content: space-between;
