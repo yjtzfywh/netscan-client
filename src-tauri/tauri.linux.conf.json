@@ -1,6 +1,6 @@
 {
   "bundle": {
-    "targets": ["deb", "appimage"],
+    "targets": ["appimage"],
     "icon": ["icons/icon.png"]
   }
 }
