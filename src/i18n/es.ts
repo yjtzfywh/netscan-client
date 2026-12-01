@@ -87,6 +87,8 @@ export const es: Record<MessageKey, string> = {
   "stats.task": "Tarea",
   "stats.noData": "Sin registros en este periodo",
 
+  "tray.show": "Mostrar ventana",
+  "tray.quit": "Salir",
   "settings.title": "Ajustes",
   "settings.subtitle": "Idioma, tema y comportamiento de inicio",
   "settings.language": "Idioma",
@@ -94,6 +96,10 @@ export const es: Record<MessageKey, string> = {
   "settings.themeLight": "Claro",
   "settings.themeDark": "Oscuro",
   "settings.themeSystem": "Sistema",
+  "settings.closeBehavior": "Botón cerrar",
+  "settings.closeQuit": "Salir de la aplicación",
+  "settings.closeMinimize": "Minimizar",
+  "settings.closeBehaviorHint": "Qué ocurre al pulsar el botón de cerrar de la ventana",
   "settings.autostart": "Iniciar con el sistema",
   "settings.autostartHint": "Inicia la aplicación automáticamente al entrar",
   "settings.trayHint": "Al cerrar la ventana la aplicación sigue en la bandeja del sistema. Haz clic derecho en el icono para salir.",
@@ -101,6 +107,8 @@ export const es: Record<MessageKey, string> = {
 
   "close.title": "Cerrar ventana",
   "close.desc": "Salir de la aplicación o minimizar a la bandeja del sistema y seguir en segundo plano.",
+  "close.minimizeOnce": "Minimizar esta vez",
+  "close.minimizeAlways": "Minimizar siempre",
   "close.minimize": "Minimizar a la bandeja",
   "close.quit": "Salir",
   "close.cancel": "Cancelar",

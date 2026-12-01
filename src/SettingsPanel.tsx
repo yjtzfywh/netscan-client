@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LANGUAGES, type Lang } from "./i18n";
-import { useSettings, type ThemeMode } from "./settings";
+import { useSettings, type CloseBehavior, type ThemeMode } from "./settings";
 
 const THEME_KEYS: {
   value: ThemeMode;
@@ -11,8 +11,17 @@ const THEME_KEYS: {
   { value: "system", key: "settings.themeSystem" },
 ];
 
+const CLOSE_KEYS: {
+  value: CloseBehavior;
+  key: "settings.closeQuit" | "settings.closeMinimize";
+}[] = [
+  { value: "quit", key: "settings.closeQuit" },
+  { value: "minimize", key: "settings.closeMinimize" },
+];
+
 export default function SettingsPanel() {
-  const { t, lang, setLang, theme, setTheme, autostart, setAutostart } = useSettings();
+  const { t, lang, setLang, theme, setTheme, autostart, setAutostart, closeBehavior, setCloseBehavior } =
+    useSettings();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -66,6 +75,22 @@ export default function SettingsPanel() {
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="setting-item">
+          <label>{t("settings.closeBehavior")}</label>
+          <div className="segmented">
+            {CLOSE_KEYS.map((item) => (
+              <button
+                key={item.value}
+                className={closeBehavior === item.value ? "seg-btn active" : "seg-btn"}
+                onClick={() => setCloseBehavior(item.value)}
+              >
+                {t(item.key)}
+              </button>
+            ))}
+          </div>
+          <span className="hint">{t("settings.closeBehaviorHint")}</span>
         </div>
 
         <div className="setting-item">

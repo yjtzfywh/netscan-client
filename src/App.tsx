@@ -16,7 +16,7 @@ type SortDir = "asc" | "desc";
 const ifaceKey = (i: InterfaceInfo) => `${i.name}|${i.ip}`;
 
 function App() {
-  const { t } = useSettings();
+  const { t, setCloseBehavior } = useSettings();
   const [tab, setTab] = useState<Tab>("interfaces");
   const [interfaces, setInterfaces] = useState<InterfaceInfo[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -211,7 +211,17 @@ function App() {
                   void invoke("hide_main_window");
                 }}
               >
-                {t("close.minimize")}
+                {t("close.minimizeOnce")}
+              </button>
+              <button
+                className="btn secondary"
+                onClick={() => {
+                  setShowCloseDialog(false);
+                  setCloseBehavior("minimize");
+                  void invoke("hide_main_window");
+                }}
+              >
+                {t("close.minimizeAlways")}
               </button>
               <button className="btn primary" onClick={() => void invoke("quit_app")}>
                 {t("close.quit")}

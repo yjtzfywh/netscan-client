@@ -87,6 +87,8 @@ export const de: Record<MessageKey, string> = {
   "stats.task": "Aufgabe",
   "stats.noData": "Keine Einträge in diesem Zeitraum",
 
+  "tray.show": "Fenster anzeigen",
+  "tray.quit": "Beenden",
   "settings.title": "Einstellungen",
   "settings.subtitle": "Sprache, Design und Startverhalten",
   "settings.language": "Sprache",
@@ -94,6 +96,10 @@ export const de: Record<MessageKey, string> = {
   "settings.themeLight": "Hell",
   "settings.themeDark": "Dunkel",
   "settings.themeSystem": "System",
+  "settings.closeBehavior": "Schließen-Schaltfläche",
+  "settings.closeQuit": "App beenden",
+  "settings.closeMinimize": "Minimieren",
+  "settings.closeBehaviorHint": "Was beim Klicken auf die Schließen-Schaltfläche geschieht",
   "settings.autostart": "Beim Start ausführen",
   "settings.autostartHint": "Startet die App nach der Anmeldung automatisch",
   "settings.trayHint": "Beim Schließen des Fensters läuft die App im Infobereich weiter. Rechtsklick auf das Symbol zum Beenden.",
@@ -101,6 +107,8 @@ export const de: Record<MessageKey, string> = {
 
   "close.title": "Fenster schließen",
   "close.desc": "App beenden oder in den Infobereich minimieren und im Hintergrund weiterlaufen.",
+  "close.minimizeOnce": "Diesmal minimieren",
+  "close.minimizeAlways": "Immer minimieren",
   "close.minimize": "In Infobereich minimieren",
   "close.quit": "Beenden",
   "close.cancel": "Abbrechen",

@@ -652,6 +652,60 @@ async fn scheduler_loop(app: AppHandle) {
     }
 }
 
+/// 关闭行为诊断：仅当设置了 NETSCAN_CLOSE_TRACE 环境变量时才写盘，
+/// 用于验证「按设置执行关闭行为」的分支是否正确，正常使用时不产生任何文件。
+fn close_trace(msg: &str) {
+    if std::env::var_os("NETSCAN_CLOSE_TRACE").is_none() {
+        return;
+    }
+    use std::io::Write;
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(std::env::temp_dir().join("netscan-close.txt"))
+    {
+        let _ = writeln!(f, "{} {msg}", chrono::Local::now().format("%H:%M:%S%.3f"));
+    }
+}
+
+/// 托盘菜单项的句柄：语言切换时用于更新菜单文字
+pub struct TrayHandles {
+    pub show: MenuItem<tauri::Wry>,
+    pub quit: MenuItem<tauri::Wry>,
+}
+
+#[tauri::command]
+fn set_tray_labels(
+    state: tauri::State<'_, TrayHandles>,
+    show: String,
+    quit: String,
+) -> Result<(), String> {
+    state.show.set_text(show).map_err(|e| e.to_string())?;
+    state.quit.set_text(quit).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// 关闭按钮的默认行为：quit = 弹窗询问，minimize = 直接最小化到托盘。
+/// 由前端在启动时与设置变更时同步过来，默认 quit（最保守）。
+pub struct CloseState(pub std::sync::Mutex<String>);
+
+impl Default for CloseState {
+    fn default() -> Self {
+        CloseState(std::sync::Mutex::new("quit".to_string()))
+    }
+}
+
+#[tauri::command]
+fn set_close_behavior(state: tauri::State<'_, CloseState>, behavior: String) {
+    if let Ok(mut b) = state.0.lock() {
+        *b = if behavior == "minimize" {
+            "minimize".to_string()
+        } else {
+            "quit".to_string()
+        };
+    }
+}
+
 #[tauri::command]
 fn quit_app(app: AppHandle) {
     app.exit(0);
@@ -694,6 +748,7 @@ pub fn run() {
             std::fs::create_dir_all(&dir)?;
             let conn = db::open(&dir.join("netscan.db"))?;
             app.manage(db::DbState(std::sync::Mutex::new(conn)));
+            app.manage(CloseState::default());
 
             // 系统托盘：左键唤起窗口，右键菜单提供显示与退出
             let show_item = MenuItem::with_id(app, "show", "Show NetScan", true, None::<&str>)?;
@@ -733,16 +788,34 @@ pub fn run() {
 
             // 托盘需由应用持有，否则会被释放
             app.manage(tray);
+            // 菜单项句柄留给语言切换时更新文字
+            app.manage(TrayHandles {
+                show: show_item.clone(),
+                quit: quit_item.clone(),
+            });
 
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move { scheduler_loop(handle).await });
             Ok(())
         })
         .on_window_event(|window, event| {
-            // 关闭窗口时先询问用户：退出还是最小化到托盘
+            // 按用户设置决定关闭行为：直接最小化，或交给前端弹窗询问
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
-                let _ = window.emit("close-requested", ());
+                let behavior = window
+                    .app_handle()
+                    .state::<CloseState>()
+                    .0
+                    .lock()
+                    .map(|b| b.clone())
+                    .unwrap_or_else(|_| "quit".to_string());
+                if behavior == "minimize" {
+                    close_trace("CloseRequested -> minimize -> hide to tray");
+                    let _ = window.hide();
+                } else {
+                    close_trace("CloseRequested -> quit -> emit close-requested dialog");
+                    let _ = window.emit("close-requested", ());
+                }
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -758,6 +831,8 @@ pub fn run() {
             run_task_now,
             quit_app,
             hide_main_window,
+            set_close_behavior,
+            set_tray_labels,
             get_autostart,
             set_autostart,
             greet

@@ -85,6 +85,8 @@ export const en = {
   "stats.task": "Task",
   "stats.noData": "No records in this period",
 
+  "tray.show": "Show window",
+  "tray.quit": "Quit",
   "settings.title": "Settings",
   "settings.subtitle": "Language, theme and startup behavior",
   "settings.language": "Language",
@@ -92,6 +94,10 @@ export const en = {
   "settings.themeLight": "Light",
   "settings.themeDark": "Dark",
   "settings.themeSystem": "System",
+  "settings.closeBehavior": "Close button",
+  "settings.closeQuit": "Quit app",
+  "settings.closeMinimize": "Minimize",
+  "settings.closeBehaviorHint": "What happens when you click the window close button",
   "settings.autostart": "Launch at startup",
   "settings.autostartHint": "Starts the app automatically after you sign in",
   "settings.trayHint": "Closing the window keeps the app running in the system tray. Right-click the tray icon to quit.",
@@ -99,6 +105,8 @@ export const en = {
 
   "close.title": "Close window",
   "close.desc": "Quit the app, or minimize to the system tray and keep running in the background.",
+  "close.minimizeOnce": "Minimize once",
+  "close.minimizeAlways": "Always minimize",
   "close.minimize": "Minimize to tray",
   "close.quit": "Quit",
   "close.cancel": "Cancel",

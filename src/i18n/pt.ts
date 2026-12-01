@@ -87,6 +87,8 @@ export const pt: Record<MessageKey, string> = {
   "stats.task": "Tarefa",
   "stats.noData": "Nenhum registro neste período",
 
+  "tray.show": "Mostrar janela",
+  "tray.quit": "Sair",
   "settings.title": "Configurações",
   "settings.subtitle": "Idioma, tema e comportamento de inicialização",
   "settings.language": "Idioma",
@@ -94,6 +96,10 @@ export const pt: Record<MessageKey, string> = {
   "settings.themeLight": "Claro",
   "settings.themeDark": "Escuro",
   "settings.themeSystem": "Sistema",
+  "settings.closeBehavior": "Botão fechar",
+  "settings.closeQuit": "Sair do aplicativo",
+  "settings.closeMinimize": "Minimizar",
+  "settings.closeBehaviorHint": "O que acontece ao clicar no botão de fechar da janela",
   "settings.autostart": "Iniciar com o sistema",
   "settings.autostartHint": "Inicia o app automaticamente após o login",
   "settings.trayHint": "Fechar a janela mantém o app na bandeja do sistema. Clique com o botão direito no ícone para sair.",
@@ -101,6 +107,8 @@ export const pt: Record<MessageKey, string> = {
 
   "close.title": "Fechar janela",
   "close.desc": "Sair do aplicativo ou minimizar para a bandeja do sistema e continuar em segundo plano.",
+  "close.minimizeOnce": "Minimizar desta vez",
+  "close.minimizeAlways": "Minimizar sempre",
   "close.minimize": "Minimizar para bandeja",
   "close.quit": "Sair",
   "close.cancel": "Cancelar",

@@ -87,6 +87,8 @@ export const ru: Record<MessageKey, string> = {
   "stats.task": "Задача",
   "stats.noData": "За этот период записей нет",
 
+  "tray.show": "Показать окно",
+  "tray.quit": "Выход",
   "settings.title": "Настройки",
   "settings.subtitle": "Язык, тема и поведение при запуске",
   "settings.language": "Язык",
@@ -94,6 +96,10 @@ export const ru: Record<MessageKey, string> = {
   "settings.themeLight": "Светлая",
   "settings.themeDark": "Тёмная",
   "settings.themeSystem": "Системная",
+  "settings.closeBehavior": "Кнопка закрытия",
+  "settings.closeQuit": "Выйти из приложения",
+  "settings.closeMinimize": "Свернуть",
+  "settings.closeBehaviorHint": "Что происходит при нажатии кнопки закрытия окна",
   "settings.autostart": "Запуск при входе",
   "settings.autostartHint": "Автоматически запускать приложение после входа",
   "settings.trayHint": "При закрытии окна приложение остаётся в системном трее. Правый клик по значку — выход.",
@@ -101,6 +107,8 @@ export const ru: Record<MessageKey, string> = {
 
   "close.title": "Закрыть окно",
   "close.desc": "Выйти из приложения или свернуть в системный трей и продолжить работу в фоне.",
+  "close.minimizeOnce": "Свернуть сейчас",
+  "close.minimizeAlways": "Всегда сворачивать",
   "close.minimize": "Свернуть в трей",
   "close.quit": "Выйти",
   "close.cancel": "Отмена",

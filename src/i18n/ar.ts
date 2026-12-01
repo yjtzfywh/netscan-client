@@ -87,6 +87,8 @@ export const ar: Record<MessageKey, string> = {
   "stats.task": "المهمة",
   "stats.noData": "لا توجد سجلات في هذه الفترة",
 
+  "tray.show": "إظهار النافذة",
+  "tray.quit": "إنهاء",
   "settings.title": "الإعدادات",
   "settings.subtitle": "اللغة والمظهر وسلوك بدء التشغيل",
   "settings.language": "اللغة",
@@ -94,6 +96,10 @@ export const ar: Record<MessageKey, string> = {
   "settings.themeLight": "فاتح",
   "settings.themeDark": "داكن",
   "settings.themeSystem": "النظام",
+  "settings.closeBehavior": "زر الإغلاق",
+  "settings.closeQuit": "إنهاء التطبيق",
+  "settings.closeMinimize": "تصغير",
+  "settings.closeBehaviorHint": "ما يحدث عند الضغط على زر إغلاق النافذة",
   "settings.autostart": "التشغيل عند بدء النظام",
   "settings.autostartHint": "يشغّل التطبيق تلقائيًا بعد تسجيل الدخول",
   "settings.trayHint": "إغلاق النافذة يبقي التطبيق في علبة النظام. انقر بزر الفأرة الأيمن على الأيقونة للخروج.",
@@ -101,6 +107,8 @@ export const ar: Record<MessageKey, string> = {
 
   "close.title": "إغلاق النافذة",
   "close.desc": "الخروج من التطبيق أو التصغير إلى علبة النظام والاستمرار في الخلفية.",
+  "close.minimizeOnce": "تصغير هذه المرة",
+  "close.minimizeAlways": "تصغير دائمًا",
   "close.minimize": "تصغير إلى العلبة",
   "close.quit": "خروج",
   "close.cancel": "إلغاء",

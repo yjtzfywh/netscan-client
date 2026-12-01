@@ -1,6 +1,6 @@
 [package]
 name = "netscan-client"
-version = "0.5.2"
+version = "0.6.0"
 description = "Network toolbox: local IPs and batch ping scanner"
 edition = "2021"
 

@@ -87,6 +87,8 @@ export const fr: Record<MessageKey, string> = {
   "stats.task": "Tâche",
   "stats.noData": "Aucun enregistrement sur cette période",
 
+  "tray.show": "Afficher la fenêtre",
+  "tray.quit": "Quitter",
   "settings.title": "Paramètres",
   "settings.subtitle": "Langue, thème et comportement au démarrage",
   "settings.language": "Langue",
@@ -94,6 +96,10 @@ export const fr: Record<MessageKey, string> = {
   "settings.themeLight": "Clair",
   "settings.themeDark": "Sombre",
   "settings.themeSystem": "Système",
+  "settings.closeBehavior": "Bouton Fermer",
+  "settings.closeQuit": "Quitter l'application",
+  "settings.closeMinimize": "Réduire",
+  "settings.closeBehaviorHint": "Comportement lors du clic sur le bouton Fermer de la fenêtre",
   "settings.autostart": "Lancer au démarrage",
   "settings.autostartHint": "Démarre l'application automatiquement après la connexion",
   "settings.trayHint": "Fermer la fenêtre laisse l'application dans la zone de notification. Clic droit sur l'icône pour quitter.",
@@ -101,6 +107,8 @@ export const fr: Record<MessageKey, string> = {
 
   "close.title": "Fermer la fenêtre",
   "close.desc": "Quitter l'application ou réduire dans la zone de notification et continuer en arrière-plan.",
+  "close.minimizeOnce": "Réduire cette fois",
+  "close.minimizeAlways": "Toujours réduire",
   "close.minimize": "Réduire dans la zone de notification",
   "close.quit": "Quitter",
   "close.cancel": "Annuler",

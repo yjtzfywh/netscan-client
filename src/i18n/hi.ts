@@ -87,6 +87,8 @@ export const hi: Record<MessageKey, string> = {
   "stats.task": "कार्य",
   "stats.noData": "इस अवधि में कोई रिकॉर्ड नहीं",
 
+  "tray.show": "विंडो दिखाएँ",
+  "tray.quit": "बंद करें",
   "settings.title": " सेटिंग्स",
   "settings.subtitle": "भाषा, थीम और स्टार्टअप व्यवहार",
   "settings.language": "भाषा",
@@ -94,6 +96,10 @@ export const hi: Record<MessageKey, string> = {
   "settings.themeLight": "हल्का",
   "settings.themeDark": "गहरा",
   "settings.themeSystem": "सिस्टम",
+  "settings.closeBehavior": "बंद करने का बटन",
+  "settings.closeQuit": "ऐप बंद करें",
+  "settings.closeMinimize": "मिनिमाइज़ करें",
+  "settings.closeBehaviorHint": "विंडो का बंद बटन दबाने पर क्या होगा",
   "settings.autostart": "स्टार्टअप पर लॉन्च",
   "settings.autostartHint": "साइन इन के बाद ऐप स्वतः शुरू होगा",
   "settings.trayHint": "विंडो बंद करने पर ऐप सिस्टम ट्रे में चलता रहता है। बाहर निकलने के लिए ट्रे आइकन पर राइट-क्लिक करें।",
@@ -101,6 +107,8 @@ export const hi: Record<MessageKey, string> = {
 
   "close.title": "विंडो बंद करें",
   "close.desc": "ऐप से बाहर निकलें या सिस्टम ट्रे में छोटा करके पृष्ठभूमि में चलाते रहें।",
+  "close.minimizeOnce": "इस बार मिनिमाइज़ करें",
+  "close.minimizeAlways": "हमेशा मिनिमाइज़ करें",
   "close.minimize": "ट्रे में छोटा करें",
   "close.quit": "बाहर निकलें",
   "close.cancel": "रद्द करें",

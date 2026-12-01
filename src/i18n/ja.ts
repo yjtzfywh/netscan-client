@@ -87,6 +87,8 @@ export const ja: Record<MessageKey, string> = {
   "stats.task": "タスク",
   "stats.noData": "この期間の記録はありません",
 
+  "tray.show": "ウィンドウを表示",
+  "tray.quit": "終了",
   "settings.title": "設定",
   "settings.subtitle": "言語・テーマ・起動時の動作",
   "settings.language": "表示言語",
@@ -94,6 +96,10 @@ export const ja: Record<MessageKey, string> = {
   "settings.themeLight": "ライト",
   "settings.themeDark": "ダーク",
   "settings.themeSystem": "システムに従う",
+  "settings.closeBehavior": "閉じるボタン",
+  "settings.closeQuit": "アプリを終了",
+  "settings.closeMinimize": "最小化",
+  "settings.closeBehaviorHint": "ウィンドウの閉じるボタンを押したときの動作",
   "settings.autostart": "スタートアップで起動",
   "settings.autostartHint": "サインイン後に自動で起動します",
   "settings.trayHint": "ウィンドウを閉じてもタスクトレイで動作を続けます。終了するにはトレイアイコンを右クリックしてください。",
@@ -101,6 +107,8 @@ export const ja: Record<MessageKey, string> = {
 
   "close.title": "ウィンドウを閉じる",
   "close.desc": "アプリを終了するか、タスクトレイに最小化してバックグラウンドで実行を続けます。",
+  "close.minimizeOnce": "今回のみ最小化",
+  "close.minimizeAlways": "常に最小化",
   "close.minimize": "トレイに最小化",
   "close.quit": "終了",
   "close.cancel": "キャンセル",

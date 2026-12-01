@@ -87,6 +87,8 @@ export const zhCN: Record<MessageKey, string> = {
   "stats.task": "任务",
   "stats.noData": "该时间段内没有记录",
 
+  "tray.show": "显示主窗口",
+  "tray.quit": "退出",
   "settings.title": "设置",
   "settings.subtitle": "语言、主题与启动行为",
   "settings.language": "界面语言",
@@ -94,6 +96,10 @@ export const zhCN: Record<MessageKey, string> = {
   "settings.themeLight": "浅色",
   "settings.themeDark": "深色",
   "settings.themeSystem": "跟随系统",
+  "settings.closeBehavior": "关闭按钮",
+  "settings.closeQuit": "退出程序",
+  "settings.closeMinimize": "最小化",
+  "settings.closeBehaviorHint": "点击窗口关闭按钮时的行为",
   "settings.autostart": "开机自启",
   "settings.autostartHint": "登录系统后自动启动本应用",
   "settings.trayHint": "关闭窗口后应用继续在系统托盘运行；右键托盘图标可退出。",
@@ -101,6 +107,8 @@ export const zhCN: Record<MessageKey, string> = {
 
   "close.title": "关闭窗口",
   "close.desc": "选择退出程序，或最小化到系统托盘继续在后台运行。",
+  "close.minimizeOnce": "本次最小化",
+  "close.minimizeAlways": "永久最小化",
   "close.minimize": "最小化到托盘",
   "close.quit": "退出程序",
   "close.cancel": "取消",
