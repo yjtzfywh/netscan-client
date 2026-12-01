@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { useSettings } from "./settings";
 import type { IpRank, RunSummary, ScanTask } from "./types";
 
 function ymd(d: Date): string {
@@ -14,6 +15,7 @@ function daysAgo(n: number): string {
 }
 
 export default function Stats() {
+  const { t } = useSettings();
   const [tasks, setTasks] = useState<ScanTask[]>([]);
   const [from, setFrom] = useState(daysAgo(6));
   const [to, setTo] = useState(ymd(new Date()));
@@ -62,45 +64,66 @@ export default function Stats() {
     <section className="panel">
       <div className="panel-head">
         <div>
-          <h2>历史统计</h2>
-          <p className="subtitle">按时间范围汇总各 IP 的在线次数，用于识别长期在线与偶发在线设备</p>
+          <h2>{t("stats.title")}</h2>
+          <p className="subtitle">{t("stats.subtitle")}</p>
         </div>
         <button className="btn secondary" onClick={() => void refresh()} disabled={loading}>
-          {loading ? "查询中…" : "刷新"}
+          {loading ? t("common.running") : t("common.refresh")}
         </button>
       </div>
 
       <div className="scan-form">
         <div className="field">
-          <label htmlFor="s-from">起始日期</label>
+          <label htmlFor="s-from">{t("stats.from")}</label>
           <input id="s-from" type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
         </div>
         <div className="field">
-          <label htmlFor="s-to">结束日期</label>
+          <label htmlFor="s-to">{t("stats.to")}</label>
           <input id="s-to" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
         </div>
         <div className="field grow">
-          <label htmlFor="s-task">任务筛选</label>
+          <label htmlFor="s-task">{t("stats.taskFilter")}</label>
           <select id="s-task" value={taskId} onChange={(e) => setTaskId(e.target.value)}>
-            <option value="">全部任务</option>
-            {tasks.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
+            <option value="">{t("common.all")}</option>
+            {tasks.map((task) => (
+              <option key={task.id} value={task.id}>
+                {task.name}
               </option>
             ))}
           </select>
         </div>
         <div className="field quick-range">
-          <label>快捷范围</label>
+          <label>{t("stats.today")}</label>
           <div className="port-presets">
-            <button type="button" className="preset-btn" onClick={() => { setFrom(daysAgo(6)); setTo(ymd(new Date())); }}>
-              近 7 天
+            <button
+              type="button"
+              className="preset-btn"
+              onClick={() => {
+                setFrom(daysAgo(6));
+                setTo(ymd(new Date()));
+              }}
+            >
+              {t("stats.last7")}
             </button>
-            <button type="button" className="preset-btn" onClick={() => { setFrom(daysAgo(29)); setTo(ymd(new Date())); }}>
-              近 30 天
+            <button
+              type="button"
+              className="preset-btn"
+              onClick={() => {
+                setFrom(daysAgo(29));
+                setTo(ymd(new Date()));
+              }}
+            >
+              {t("stats.last30")}
             </button>
-            <button type="button" className="preset-btn" onClick={() => { setFrom(daysAgo(0)); setTo(ymd(new Date())); }}>
-              今天
+            <button
+              type="button"
+              className="preset-btn"
+              onClick={() => {
+                setFrom(daysAgo(0));
+                setTo(ymd(new Date()));
+              }}
+            >
+              {t("stats.today")}
             </button>
           </div>
         </div>
@@ -108,17 +131,17 @@ export default function Stats() {
 
       {error && <div className="alert error">{error}</div>}
 
-      <h3 className="section-title">在线次数排行（Top {Math.min(ranks.length, 200)}）</h3>
+      <h3 className="section-title">{t("stats.rank")}</h3>
       <div className="result-list">
         <table>
           <thead>
             <tr>
               <th>#</th>
-              <th>IP 地址</th>
-              <th>在线次数</th>
-              <th>探测次数</th>
-              <th>在线率</th>
-              <th>最后在线</th>
+              <th>IP</th>
+              <th>{t("stats.onlineTimes")}</th>
+              <th>{t("stats.totalRuns")}</th>
+              <th>{t("stats.rate")}</th>
+              <th>{t("stats.lastSeen")}</th>
             </tr>
           </thead>
           <tbody>
@@ -142,19 +165,19 @@ export default function Stats() {
             })}
           </tbody>
         </table>
-        {ranks.length === 0 && <div className="empty">该时间段内没有记录</div>}
+        {ranks.length === 0 && <div className="empty">{t("stats.noData")}</div>}
       </div>
 
-      <h3 className="section-title">执行记录</h3>
+      <h3 className="section-title">{t("stats.runs")}</h3>
       <div className="result-list">
         <table>
           <thead>
             <tr>
-              <th>开始时间</th>
-              <th>任务</th>
-              <th>探测总数</th>
-              <th>在线数</th>
-              <th>在线率</th>
+              <th>{t("stats.startedAt")}</th>
+              <th>{t("stats.task")}</th>
+              <th>{t("common.total")}</th>
+              <th>{t("common.online")}</th>
+              <th>{t("stats.rate")}</th>
             </tr>
           </thead>
           <tbody>
@@ -172,7 +195,7 @@ export default function Stats() {
             })}
           </tbody>
         </table>
-        {runs.length === 0 && <div className="empty">该时间段内没有执行记录</div>}
+        {runs.length === 0 && <div className="empty">{t("stats.noData")}</div>}
       </div>
     </section>
   );

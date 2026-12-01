@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { ipToInt, parseIpRange } from "./ipRange";
 import { PORT_PRESETS, parsePorts } from "./portRange";
+import { useSettings } from "./settings";
 
 export interface PortResult {
   ip: string;
@@ -20,12 +21,6 @@ interface PortScanEvent {
 type SortKey = "ip" | "port" | "state";
 type SortDir = "asc" | "desc";
 
-const STATE_LABEL: Record<PortResult["state"], string> = {
-  open: "开放",
-  closed: "关闭",
-  filtered: "过滤",
-};
-
 const STATE_ORDER: Record<PortResult["state"], number> = {
   open: 0,
   closed: 1,
@@ -35,6 +30,7 @@ const STATE_ORDER: Record<PortResult["state"], number> = {
 const MAX_ROWS = 2000;
 
 export default function PortScan() {
+  const { t } = useSettings();
   const [targetInput, setTargetInput] = useState("");
   const [portInput, setPortInput] = useState("22,80,443");
   const [timeoutMs, setTimeoutMs] = useState(1500);
@@ -48,6 +44,9 @@ export default function PortScan() {
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const runningRef = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
+
+  const stateLabel = (s: PortResult["state"]) =>
+    s === "open" ? t("ports.open") : s === "closed" ? t("ports.closed") : t("ports.filtered");
 
   const startScan = async () => {
     if (runningRef.current) return;
@@ -134,9 +133,12 @@ export default function PortScan() {
 
   const exportCsv = () => {
     if (results.length === 0) return;
-    const header = "IP,端口,状态,耗时(ms)\n";
+    const header = "IP,Port,State,Latency(ms)\n";
     const rows = sorted
-      .map((r) => `${r.ip},${r.port},${STATE_LABEL[r.state]},${r.latencyMs !== null ? r.latencyMs.toFixed(1) : ""}`)
+      .map(
+        (r) =>
+          `${r.ip},${r.port},${r.state},${r.latencyMs !== null ? r.latencyMs.toFixed(1) : ""}`,
+      )
       .join("\n");
     const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -157,52 +159,52 @@ export default function PortScan() {
     <section className="panel">
       <div className="panel-head">
         <div>
-          <h2>端口探测</h2>
-          <p className="subtitle">TCP 连接探测，区分开放 / 关闭（拒绝）/ 过滤（超时）</p>
+          <h2>{t("ports.title")}</h2>
+          <p className="subtitle">{t("ports.subtitle")}</p>
         </div>
       </div>
 
       <div className="scan-form">
         <div className="field grow">
-          <label htmlFor="port-target">目标 IP 或 IP 段</label>
+          <label htmlFor="port-target">{t("common.target")}</label>
           <input
             id="port-target"
             value={targetInput}
             onChange={(e) => setTargetInput(e.target.value)}
-            placeholder="例如 192.168.1.10 或 192.168.1.0/24"
+            placeholder="192.168.1.10 / 192.168.1.0/24"
             disabled={running}
             spellCheck={false}
           />
-          <div className="hint">支持 CIDR、起止范围、通配符 *、逗号分隔列表</div>
+          <div className="hint">{t("scan.hint")}</div>
         </div>
 
         <div className="field grow">
-          <label htmlFor="port-input">端口</label>
+          <label htmlFor="port-input">{t("common.ports")}</label>
           <input
             id="port-input"
             value={portInput}
             onChange={(e) => setPortInput(e.target.value)}
-            placeholder="例如 22,80,443,8000-8100"
+            placeholder="22,80,443,8000-8100"
             disabled={running}
             spellCheck={false}
           />
           <div className="port-presets">
             {PORT_PRESETS.map((p) => (
               <button
-                key={p.label}
+                key={p.key}
                 type="button"
                 className="preset-btn"
                 disabled={running}
                 onClick={() => setPortInput(p.value)}
               >
-                {p.label}
+                {t(p.key)}
               </button>
             ))}
           </div>
         </div>
 
         <div className="field">
-          <label htmlFor="port-timeout">超时 (ms)</label>
+          <label htmlFor="port-timeout">{t("common.timeout")}</label>
           <input
             id="port-timeout"
             type="number"
@@ -216,7 +218,7 @@ export default function PortScan() {
         </div>
 
         <div className="field">
-          <label htmlFor="port-concurrency">并发数</label>
+          <label htmlFor="port-concurrency">{t("common.concurrency")}</label>
           <input
             id="port-concurrency"
             type="number"
@@ -229,7 +231,7 @@ export default function PortScan() {
         </div>
 
         <button className="btn primary" onClick={() => void startScan()} disabled={running}>
-          {running ? "探测中…" : "开始探测"}
+          {running ? t("common.running") : t("common.start")}
         </button>
       </div>
 
@@ -248,19 +250,19 @@ export default function PortScan() {
 
           <div className="stats">
             <div className="stat">
-              <span className="stat-label">开放端口</span>
+              <span className="stat-label">{t("ports.open")}</span>
               <strong className="stat-value online">{openCount}</strong>
             </div>
             <div className="stat">
-              <span className="stat-label">已探测</span>
+              <span className="stat-label">{t("common.scanned")}</span>
               <strong className="stat-value">{scanned}</strong>
             </div>
             <div className="stat">
-              <span className="stat-label">总组合</span>
+              <span className="stat-label">{t("common.total")}</span>
               <strong className="stat-value">{total}</strong>
             </div>
             <button className="btn secondary small" onClick={exportCsv} disabled={results.length === 0}>
-              导出 CSV
+              {t("common.export")}
             </button>
           </div>
 
@@ -269,15 +271,15 @@ export default function PortScan() {
               <thead>
                 <tr>
                   <th className="sortable" onClick={() => toggleSort("ip")}>
-                    IP 地址 <span className="sort-arrow">{sortArrow("ip")}</span>
+                    IP <span className="sort-arrow">{sortArrow("ip")}</span>
                   </th>
                   <th className="sortable" onClick={() => toggleSort("port")}>
-                    端口 <span className="sort-arrow">{sortArrow("port")}</span>
+                    {t("common.ports")} <span className="sort-arrow">{sortArrow("port")}</span>
                   </th>
                   <th className="sortable" onClick={() => toggleSort("state")}>
-                    状态 <span className="sort-arrow">{sortArrow("state")}</span>
+                    {t("common.status")} <span className="sort-arrow">{sortArrow("state")}</span>
                   </th>
-                  <th>耗时</th>
+                  <th>{t("common.latency")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -286,7 +288,7 @@ export default function PortScan() {
                     <td className="mono">{r.ip}</td>
                     <td className="mono">{r.port}</td>
                     <td>
-                      <span className={`status port-${r.state}`}>{STATE_LABEL[r.state]}</span>
+                      <span className={`status port-${r.state}`}>{stateLabel(r.state)}</span>
                     </td>
                     <td className="mono">
                       {r.latencyMs !== null ? `${r.latencyMs.toFixed(1)} ms` : "—"}
@@ -295,9 +297,11 @@ export default function PortScan() {
                 ))}
               </tbody>
             </table>
-            {results.length === 0 && <div className="empty">等待探测结果…</div>}
+            {results.length === 0 && <div className="empty">{t("common.waiting")}</div>}
             {sorted.length > MAX_ROWS && (
-              <div className="empty">结果过多，仅显示前 {MAX_ROWS} 条，完整数据请导出 CSV</div>
+              <div className="empty">
+                {sorted.length} / {MAX_ROWS} · {t("common.export")}
+              </div>
             )}
           </div>
         </>

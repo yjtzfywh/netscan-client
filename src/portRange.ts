@@ -1,3 +1,5 @@
+import type { MessageKey } from "./i18n";
+
 export const MAX_PORTS = 1024;
 
 /**
@@ -45,10 +47,10 @@ export function parsePorts(input: string): number[] {
   return Array.from(set).sort((a, b) => a - b);
 }
 
-/** 常用端口预设 */
-export const PORT_PRESETS: { label: string; value: string }[] = [
-  { label: "常用", value: "22,80,443,3389,8080" },
-  { label: "Web", value: "80,443,8000,8080,8443" },
-  { label: "远程", value: "22,23,3389,5900" },
-  { label: "数据库", value: "1433,1521,3306,5432,6379,27017" },
+/** 常用端口预设（标签走 i18n） */
+export const PORT_PRESETS: { key: MessageKey; value: string }[] = [
+  { key: "ports.presetCommon", value: "22,80,443,3389,8080" },
+  { key: "ports.presetWeb", value: "80,443,8000,8080,8443" },
+  { key: "ports.presetRemote", value: "22,23,3389,5900" },
+  { key: "ports.presetDb", value: "1433,1521,3306,5432,6379,27017" },
 ];

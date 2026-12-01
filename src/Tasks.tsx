@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { useSettings } from "./settings";
 import type { ScanTask } from "./types";
 
 export default function Tasks() {
+  const { t } = useSettings();
   const [tasks, setTasks] = useState<ScanTask[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -29,7 +31,6 @@ export default function Tasks() {
     void load();
   }, [load]);
 
-  // 定时任务在后台执行完成后刷新列表
   useEffect(() => {
     let alive = true;
     let unlisten: (() => void) | undefined;
@@ -49,11 +50,11 @@ export default function Tasks() {
     setError(null);
     setNotice(null);
     if (!name.trim()) {
-      setError("请填写任务名称");
+      setError(t("tasks.name"));
       return;
     }
     if (!target.trim()) {
-      setError("请填写扫描目标");
+      setError(t("common.target"));
       return;
     }
     setCreating(true);
@@ -67,7 +68,7 @@ export default function Tasks() {
       });
       setName("");
       setTarget("");
-      setNotice("任务已创建");
+      setNotice(t("tasks.created"));
       await load();
     } catch (e) {
       setError(String(e));
@@ -76,32 +77,32 @@ export default function Tasks() {
     }
   };
 
-  const toggle = async (t: ScanTask) => {
+  const toggle = async (task: ScanTask) => {
     try {
-      await invoke("set_task_enabled", { id: t.id, enabled: !t.enabled });
+      await invoke("set_task_enabled", { id: task.id, enabled: !task.enabled });
       await load();
     } catch (e) {
       setError(String(e));
     }
   };
 
-  const remove = async (t: ScanTask) => {
-    if (!window.confirm(`确定删除任务「${t.name}」？其历史记录也会一并删除。`)) return;
+  const remove = async (task: ScanTask) => {
+    if (!window.confirm(`${t("tasks.delete")}: ${task.name}?`)) return;
     try {
-      await invoke("delete_task", { id: t.id });
+      await invoke("delete_task", { id: task.id });
       await load();
     } catch (e) {
       setError(String(e));
     }
   };
 
-  const runNow = async (t: ScanTask) => {
-    setBusyId(t.id);
+  const runNow = async (task: ScanTask) => {
+    setBusyId(task.id);
     setError(null);
     setNotice(null);
     try {
-      await invoke("run_task_now", { id: t.id });
-      setNotice(`「${t.name}」执行完成`);
+      await invoke("run_task_now", { id: task.id });
+      setNotice(`${task.name} · ${t("tasks.runNow")}`);
       await load();
     } catch (e) {
       setError(String(e));
@@ -114,26 +115,24 @@ export default function Tasks() {
     <section className="panel">
       <div className="panel-head">
         <div>
-          <h2>定时任务</h2>
-          <p className="subtitle">
-            应用运行期间，每天到设定时间自动扫描并把结果写入本地数据库
-          </p>
+          <h2>{t("tasks.title")}</h2>
+          <p className="subtitle">{t("tasks.subtitle")}</p>
         </div>
       </div>
 
       <div className="scan-form">
         <div className="field">
-          <label htmlFor="t-name">任务名称</label>
+          <label htmlFor="t-name">{t("tasks.name")}</label>
           <input
             id="t-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="如 办公网巡检"
+            placeholder="LAN daily check"
             disabled={creating}
           />
         </div>
         <div className="field grow">
-          <label htmlFor="t-target">扫描目标</label>
+          <label htmlFor="t-target">{t("common.target")}</label>
           <input
             id="t-target"
             value={target}
@@ -144,7 +143,7 @@ export default function Tasks() {
           />
         </div>
         <div className="field">
-          <label htmlFor="t-time">每天执行</label>
+          <label htmlFor="t-time">{t("tasks.time")}</label>
           <input
             id="t-time"
             type="time"
@@ -154,7 +153,7 @@ export default function Tasks() {
           />
         </div>
         <div className="field">
-          <label htmlFor="t-timeout">超时 (ms)</label>
+          <label htmlFor="t-timeout">{t("common.timeout")}</label>
           <input
             id="t-timeout"
             type="number"
@@ -167,7 +166,7 @@ export default function Tasks() {
           />
         </div>
         <div className="field">
-          <label htmlFor="t-conc">并发</label>
+          <label htmlFor="t-conc">{t("common.concurrency")}</label>
           <input
             id="t-conc"
             type="number"
@@ -179,7 +178,7 @@ export default function Tasks() {
           />
         </div>
         <button className="btn primary" onClick={() => void createTask()} disabled={creating}>
-          {creating ? "创建中…" : "创建任务"}
+          {creating ? t("common.running") : t("tasks.create")}
         </button>
       </div>
 
@@ -190,50 +189,50 @@ export default function Tasks() {
         <table>
           <thead>
             <tr>
-              <th>任务</th>
-              <th>目标</th>
-              <th>执行时间</th>
-              <th>状态</th>
-              <th>上次执行</th>
-              <th>操作</th>
+              <th>{t("tasks.name")}</th>
+              <th>{t("common.target")}</th>
+              <th>{t("tasks.time")}</th>
+              <th>{t("common.status")}</th>
+              <th>{t("tasks.lastRun")}</th>
+              <th>{t("tasks.actions")}</th>
             </tr>
           </thead>
           <tbody>
-            {tasks.map((t) => (
-              <tr key={t.id}>
-                <td>{t.name}</td>
-                <td className="mono">{t.target}</td>
-                <td className="mono">{t.dailyTime}</td>
+            {tasks.map((task) => (
+              <tr key={task.id}>
+                <td>{task.name}</td>
+                <td className="mono">{task.target}</td>
+                <td className="mono">{task.dailyTime}</td>
                 <td>
-                  <span className={t.enabled ? "status online" : "status offline"}>
-                    {t.enabled ? "启用" : "停用"}
+                  <span className={task.enabled ? "status online" : "status offline"}>
+                    {task.enabled ? t("tasks.enable") : t("tasks.disable")}
                   </span>
                 </td>
-                <td className="mono">{t.lastRunAt ?? "—"}</td>
+                <td className="mono">{task.lastRunAt ?? "—"}</td>
                 <td className="row-actions">
                   <button
                     className="link-btn"
-                    onClick={() => void runNow(t)}
-                    disabled={busyId === t.id}
+                    onClick={() => void runNow(task)}
+                    disabled={busyId === task.id}
                   >
-                    {busyId === t.id ? "执行中…" : "立即执行"}
+                    {busyId === task.id ? t("common.running") : t("tasks.runNow")}
                   </button>
-                  <button className="link-btn" onClick={() => void toggle(t)}>
-                    {t.enabled ? "停用" : "启用"}
+                  <button className="link-btn" onClick={() => void toggle(task)}>
+                    {task.enabled ? t("tasks.disable") : t("tasks.enable")}
                   </button>
-                  <button className="link-btn danger" onClick={() => void remove(t)}>
-                    删除
+                  <button className="link-btn danger" onClick={() => void remove(task)}>
+                    {t("tasks.delete")}
                   </button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {tasks.length === 0 && <div className="empty">还没有任务，先在上方创建一个</div>}
+        {tasks.length === 0 && <div className="empty">{t("tasks.empty")}</div>}
       </div>
 
       <p className="hint" style={{ marginTop: 12 }}>
-        提示：定时任务依赖应用保持运行；若关闭应用，当天未到执行时间的任务会在下次启动后补执行。
+        {t("tasks.hint")}
       </p>
     </section>
   );

@@ -2,34 +2,26 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { MAX_HOSTS, ifaceToCidr, ipToInt, parseIpRange } from "./ipRange";
 import PortScan from "./PortScan";
+import SettingsPanel from "./SettingsPanel";
 import Stats from "./Stats";
 import Tasks from "./Tasks";
+import { useSettings } from "./settings";
 import type { InterfaceInfo, PingResult, ScanEvent } from "./types";
 
-type Tab = "interfaces" | "scanner" | "ports" | "tasks" | "stats";
+type Tab = "interfaces" | "scanner" | "ports" | "tasks" | "stats" | "settings";
 type SortKey = "ip" | "status" | "rtt";
 type SortDir = "asc" | "desc";
-type ThemeMode = "light" | "dark" | "system";
-
-const THEME_OPTIONS: { value: ThemeMode; label: string; title: string }[] = [
-  { value: "light", label: "浅色", title: "浅色主题" },
-  { value: "dark", label: "深色", title: "深色主题" },
-  { value: "system", label: "系统", title: "跟随系统主题" },
-];
 
 const ifaceKey = (i: InterfaceInfo) => `${i.name}|${i.ip}`;
 
 function App() {
+  const { t } = useSettings();
   const [tab, setTab] = useState<Tab>("interfaces");
   const [interfaces, setInterfaces] = useState<InterfaceInfo[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [scanInput, setScanInput] = useState("");
   const [pendingScan, setPendingScan] = useState<string | null>(null);
-  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem("netscan-theme");
-    return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
-  });
 
   const loadInterfaces = useCallback(async () => {
     setLoading(true);
@@ -48,26 +40,9 @@ function App() {
     void loadInterfaces();
   }, [loadInterfaces]);
 
-  // 应用主题：跟随系统时监听系统配色变化
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      const resolved = themeMode === "system" ? (mq.matches ? "dark" : "light") : themeMode;
-      document.documentElement.setAttribute("data-theme", resolved);
-    };
-    apply();
-    localStorage.setItem("netscan-theme", themeMode);
-    if (themeMode === "system") {
-      mq.addEventListener("change", apply);
-      return () => mq.removeEventListener("change", apply);
-    }
-    return undefined;
-  }, [themeMode]);
-
   const ipv4Count = interfaces.filter((i) => !i.isIpv6).length;
   const ipv6Count = interfaces.filter((i) => i.isIpv6).length;
 
-  // 从网卡卡片进入扫描：按网卡掩码推算网段并自动开始
   const scanFromInterface = (iface: InterfaceInfo) => {
     const { cidr } = ifaceToCidr(iface.ip, iface.netmask);
     setScanInput(cidr);
@@ -81,80 +56,75 @@ function App() {
         <div className="header-title">
           <span className="logo">◈</span>
           <div>
-            <h1>网络工具箱</h1>
-            <p>本机 IP 查看 · IP 段批量探测</p>
+            <h1>{t("app.name")}</h1>
+            <p>{t("app.subtitle")}</p>
           </div>
         </div>
-        <div className="header-actions">
-          <nav className="tabs">
-            <button
-              className={tab === "interfaces" ? "tab active" : "tab"}
-              onClick={() => setTab("interfaces")}
-            >
-              本机网络
-            </button>
-            <button
-              className={tab === "scanner" ? "tab active" : "tab"}
-              onClick={() => setTab("scanner")}
-            >
-              IP 段扫描
-            </button>
-            <button
-              className={tab === "ports" ? "tab active" : "tab"}
-              onClick={() => setTab("ports")}
-            >
-              端口探测
-            </button>
-            <button
-              className={tab === "tasks" ? "tab active" : "tab"}
-              onClick={() => setTab("tasks")}
-            >
-              定时任务
-            </button>
-            <button
-              className={tab === "stats" ? "tab active" : "tab"}
-              onClick={() => setTab("stats")}
-            >
-              历史统计
-            </button>
-          </nav>
-
-          <div className="theme-switch" role="group" aria-label="主题模式">
-            {THEME_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                className={themeMode === opt.value ? "theme-btn active" : "theme-btn"}
-                onClick={() => setThemeMode(opt.value)}
-                title={opt.title}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <nav className="tabs">
+          <button
+            className={tab === "interfaces" ? "tab active" : "tab"}
+            onClick={() => setTab("interfaces")}
+          >
+            {t("tab.interfaces")}
+          </button>
+          <button
+            className={tab === "scanner" ? "tab active" : "tab"}
+            onClick={() => setTab("scanner")}
+          >
+            {t("tab.scanner")}
+          </button>
+          <button
+            className={tab === "ports" ? "tab active" : "tab"}
+            onClick={() => setTab("ports")}
+          >
+            {t("tab.ports")}
+          </button>
+          <button
+            className={tab === "tasks" ? "tab active" : "tab"}
+            onClick={() => setTab("tasks")}
+          >
+            {t("tab.tasks")}
+          </button>
+          <button
+            className={tab === "stats" ? "tab active" : "tab"}
+            onClick={() => setTab("stats")}
+          >
+            {t("tab.stats")}
+          </button>
+          <button
+            className={tab === "settings" ? "tab active" : "tab"}
+            onClick={() => setTab("settings")}
+          >
+            {t("tab.settings")}
+          </button>
+        </nav>
       </header>
 
       <main className="main">
-        {tab === "interfaces" ? (
+        {tab === "interfaces" && (
           <section className="panel">
             <div className="panel-head">
               <div>
-                <h2>本机网络接口</h2>
+                <h2>{t("iface.title")}</h2>
                 <p className="subtitle">
-                  共 {interfaces.length} 条地址记录 · IPv4 {ipv4Count} 条 · IPv6 {ipv6Count} 条
+                  {t("iface.subtitle")} · IPv4 {ipv4Count} · IPv6 {ipv6Count}
                 </p>
               </div>
               <button className="btn secondary" onClick={() => void loadInterfaces()} disabled={loading}>
-                {loading ? "刷新中…" : "刷新"}
+                {loading ? t("common.running") : t("common.refresh")}
               </button>
             </div>
 
-            {loadError && <div className="alert error">加载失败：{loadError}</div>}
+            {loadError && (
+              <div className="alert error">
+                {t("common.loadFailed")}: {loadError}
+              </div>
+            )}
 
             {loading ? (
-              <div className="empty">正在读取网卡信息…</div>
+              <div className="empty">{t("common.waiting")}</div>
             ) : interfaces.length === 0 ? (
-              <div className="empty">未检测到网络接口</div>
+              <div className="empty">{t("iface.none")}</div>
             ) : (
               <div className="card-grid">
                 {interfaces.map((iface, idx) => (
@@ -162,23 +132,23 @@ function App() {
                     <div className="iface-head">
                       <span className="iface-name">{iface.name}</span>
                       <span className={iface.isLoopback ? "badge loopback" : "badge"}>
-                        {iface.isLoopback ? "回环" : iface.isIpv6 ? "IPv6" : "IPv4"}
+                        {iface.isLoopback ? t("iface.loopback") : iface.isIpv6 ? "IPv6" : "IPv4"}
                       </span>
                     </div>
                     <div className="iface-ip">{iface.ip}</div>
                     <dl className="iface-meta">
                       <div>
-                        <dt>子网掩码</dt>
+                        <dt>{t("iface.mask")}</dt>
                         <dd>{iface.netmask || "—"}</dd>
                       </div>
                       <div>
-                        <dt>广播地址</dt>
+                        <dt>{t("iface.broadcast")}</dt>
                         <dd>{iface.broadcast || "—"}</dd>
                       </div>
                     </dl>
                     {!iface.isLoopback && !iface.isIpv6 && (
                       <button className="link-btn" onClick={() => scanFromInterface(iface)}>
-                        扫描此网段 →
+                        {t("iface.scanSubnet")}
                       </button>
                     )}
                   </div>
@@ -186,7 +156,9 @@ function App() {
               </div>
             )}
           </section>
-        ) : tab === "scanner" ? (
+        )}
+
+        {tab === "scanner" && (
           <ScannerPanel
             interfaces={interfaces}
             scanInput={scanInput}
@@ -194,18 +166,17 @@ function App() {
             pendingScan={pendingScan}
             onPendingConsumed={() => setPendingScan(null)}
           />
-        ) : tab === "ports" ? (
-          <PortScan />
-        ) : tab === "tasks" ? (
-          <Tasks />
-        ) : (
-          <Stats />
         )}
+
+        {tab === "ports" && <PortScan />}
+        {tab === "tasks" && <Tasks />}
+        {tab === "stats" && <Stats />}
+        {tab === "settings" && <SettingsPanel />}
       </main>
 
       <footer className="footer">
-        <span>NetScan Client · 基于 Tauri 2</span>
-        <span>只读探测，不修改任何网络配置</span>
+        <span>NetScan Client · Tauri 2</span>
+        <span>{t("settings.trayHint")}</span>
       </footer>
     </div>
   );
@@ -224,6 +195,7 @@ function ScannerPanel({
   pendingScan: string | null;
   onPendingConsumed: () => void;
 }) {
+  const { t } = useSettings();
   const [timeoutMs, setTimeoutMs] = useState(800);
   const [concurrency, setConcurrency] = useState(48);
   const [targets, setTargets] = useState<string[]>([]);
@@ -286,7 +258,6 @@ function ScannerPanel({
     [scanInput, timeoutMs, concurrency],
   );
 
-  // 从网卡卡片跳转过来时，自动开始扫描对应网段
   useEffect(() => {
     if (pendingScan) {
       onPendingConsumed();
@@ -295,7 +266,6 @@ function ScannerPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingScan]);
 
-  // 选择网卡后，按掩码推算网段并自动扫描
   const handleSelectInterface = (value: string) => {
     setSelectedIface(value);
     if (!value) return;
@@ -307,9 +277,7 @@ function ScannerPanel({
     setScanInput(cidr);
 
     if (hostCount > MAX_HOSTS) {
-      setError(
-        `该网卡所在网段含 ${hostCount} 个主机，超过单次上限 ${MAX_HOSTS}。已填入 ${cidr}，请手动缩小范围后再扫描。`,
-      );
+      setError(`${cidr}: ${hostCount} > ${MAX_HOSTS}`);
       return;
     }
 
@@ -326,7 +294,7 @@ function ScannerPanel({
       setSortDir("desc");
       return;
     }
-    setSortKey(null); // 第三次点击恢复原始顺序
+    setSortKey(null);
   };
 
   const sortedResults = useMemo(() => {
@@ -358,9 +326,9 @@ function ScannerPanel({
 
   const exportCsv = () => {
     if (results.length === 0) return;
-    const header = "IP,状态,响应时间(ms),TTL\n";
+    const header = "IP,Status,RTT(ms),TTL\n";
     const rows = sortedResults
-      .map((r) => `${r.ip},${r.alive ? "在线" : "离线"},${r.rttMs ?? ""},${r.ttl ?? ""}`)
+      .map((r) => `${r.ip},${r.alive ? "online" : "offline"},${r.rttMs ?? ""},${r.ttl ?? ""}`)
       .join("\n");
     const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -371,7 +339,6 @@ function ScannerPanel({
     URL.revokeObjectURL(url);
   };
 
-  // 仅在未排序且扫描进行中时自动滚动到底部
   useEffect(() => {
     if (running && !sortKey && resultRef.current) {
       resultRef.current.scrollTop = resultRef.current.scrollHeight;
@@ -382,22 +349,21 @@ function ScannerPanel({
     <section className="panel">
       <div className="panel-head">
         <div>
-          <h2>IP 段批量探测</h2>
-          <p className="subtitle">手动填写 IP 段，或选择网卡自动探测其所在网络</p>
+          <h2>{t("scan.title")}</h2>
+          <p className="subtitle">{t("scan.subtitle")}</p>
         </div>
       </div>
 
       <div className="scan-form">
         <div className="field iface-field">
-          <label htmlFor="iface">选择网卡</label>
+          <label htmlFor="iface">{t("scan.selectIface")}</label>
           <select
             id="iface"
             value={selectedIface}
             onChange={(e) => handleSelectInterface(e.target.value)}
             disabled={running || ipv4Ifaces.length === 0}
-            title={ipv4Ifaces.length === 0 ? "未检测到可用的 IPv4 网卡" : undefined}
           >
-            <option value="">手动填写</option>
+            <option value="">{t("scan.manual")}</option>
             {ipv4Ifaces.map((i) => (
               <option key={ifaceKey(i)} value={ifaceKey(i)}>
                 {i.name} · {i.ip}
@@ -407,7 +373,7 @@ function ScannerPanel({
         </div>
 
         <div className="field grow">
-          <label htmlFor="range">IP 段</label>
+          <label htmlFor="range">{t("common.target")}</label>
           <input
             id="range"
             value={scanInput}
@@ -415,15 +381,15 @@ function ScannerPanel({
             onKeyDown={(e) => {
               if (e.key === "Enter" && !running) void startScan();
             }}
-            placeholder="例如 192.168.1.0/24 或 192.168.1.1-254"
+            placeholder="192.168.1.0/24"
             disabled={running}
             spellCheck={false}
           />
-          <div className="hint">支持 CIDR、起止范围、通配符 *、逗号分隔列表</div>
+          <div className="hint">{t("scan.hint")}</div>
         </div>
 
         <div className="field">
-          <label htmlFor="timeout">超时 (ms)</label>
+          <label htmlFor="timeout">{t("common.timeout")}</label>
           <input
             id="timeout"
             type="number"
@@ -437,7 +403,7 @@ function ScannerPanel({
         </div>
 
         <div className="field">
-          <label htmlFor="concurrency">并发数</label>
+          <label htmlFor="concurrency">{t("common.concurrency")}</label>
           <input
             id="concurrency"
             type="number"
@@ -450,7 +416,7 @@ function ScannerPanel({
         </div>
 
         <button className="btn primary" onClick={() => void startScan()} disabled={running}>
-          {running ? "扫描中…" : "开始扫描"}
+          {running ? t("common.running") : t("common.start")}
         </button>
       </div>
 
@@ -469,19 +435,19 @@ function ScannerPanel({
 
           <div className="stats">
             <div className="stat">
-              <span className="stat-label">在线主机</span>
+              <span className="stat-label">{t("common.online")}</span>
               <strong className="stat-value online">{online.length}</strong>
             </div>
             <div className="stat">
-              <span className="stat-label">已探测</span>
+              <span className="stat-label">{t("common.scanned")}</span>
               <strong className="stat-value">{scanned}</strong>
             </div>
             <div className="stat">
-              <span className="stat-label">总数</span>
+              <span className="stat-label">{t("common.total")}</span>
               <strong className="stat-value">{targets.length}</strong>
             </div>
             <button className="btn secondary small" onClick={exportCsv} disabled={results.length === 0}>
-              导出 CSV
+              {t("common.export")}
             </button>
           </div>
 
@@ -490,15 +456,15 @@ function ScannerPanel({
               <thead>
                 <tr>
                   <th className="sortable" onClick={() => toggleSort("ip")}>
-                    IP 地址 <span className="sort-arrow">{sortArrow("ip")}</span>
+                    IP <span className="sort-arrow">{sortArrow("ip")}</span>
                   </th>
                   <th className="sortable" onClick={() => toggleSort("status")}>
-                    状态 <span className="sort-arrow">{sortArrow("status")}</span>
+                    {t("common.status")} <span className="sort-arrow">{sortArrow("status")}</span>
                   </th>
                   <th className="sortable" onClick={() => toggleSort("rtt")}>
-                    响应时间 <span className="sort-arrow">{sortArrow("rtt")}</span>
+                    {t("common.latency")} <span className="sort-arrow">{sortArrow("rtt")}</span>
                   </th>
-                  <th>TTL</th>
+                  <th>{t("common.ttl")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -507,7 +473,7 @@ function ScannerPanel({
                     <td className="mono">{r.ip}</td>
                     <td>
                       <span className={r.alive ? "status online" : "status offline"}>
-                        {r.alive ? "在线" : "离线"}
+                        {r.alive ? t("common.online") : t("common.offline")}
                       </span>
                     </td>
                     <td className="mono">{r.rttMs !== null ? `${r.rttMs.toFixed(1)} ms` : "—"}</td>
@@ -516,7 +482,7 @@ function ScannerPanel({
                 ))}
               </tbody>
             </table>
-            {results.length === 0 && <div className="empty">等待探测结果…</div>}
+            {results.length === 0 && <div className="empty">{t("common.waiting")}</div>}
           </div>
         </>
       )}
