@@ -22,6 +22,28 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // 脚本级错误兜底：脚本加载或执行失败时，把原因显示出来而不是纯白屏
+      (function () {
+        function show(msg) {
+          var root = document.getElementById("root");
+          if (!root) return;
+          if (root.childElementCount > 0) return;
+          var pre = document.createElement("pre");
+          pre.style.cssText =
+            "padding:24px;font-family:Consolas,monospace;font-size:13px;color:#c0392b;white-space:pre-wrap;line-height:1.6;";
+          pre.textContent = msg;
+          root.appendChild(pre);
+        }
+        window.addEventListener("error", function (e) {
+          show("Script error: " + (e.message || "unknown") + "\n" + (e.filename || "") + ":" + (e.lineno || 0));
+        });
+        window.addEventListener("unhandledrejection", function (e) {
+          var r = e.reason;
+          show("Unhandled rejection: " + (r && r.message ? r.message : String(r)));
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

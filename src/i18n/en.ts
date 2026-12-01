@@ -96,6 +96,12 @@ export const en = {
   "settings.autostartHint": "Starts the app automatically after you sign in",
   "settings.trayHint": "Closing the window keeps the app running in the system tray. Right-click the tray icon to quit.",
   "settings.translationNote": "Translations other than English and Chinese may need native review.",
+
+  "close.title": "Close window",
+  "close.desc": "Quit the app, or minimize to the system tray and keep running in the background.",
+  "close.minimize": "Minimize to tray",
+  "close.quit": "Quit",
+  "close.cancel": "Cancel",
 } as const;
 
 export type MessageKey = keyof typeof en;

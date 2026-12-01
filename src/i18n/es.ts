@@ -98,4 +98,10 @@ export const es: Record<MessageKey, string> = {
   "settings.autostartHint": "Inicia la aplicación automáticamente al entrar",
   "settings.trayHint": "Al cerrar la ventana la aplicación sigue en la bandeja del sistema. Haz clic derecho en el icono para salir.",
   "settings.translationNote": "Las traducciones distintas del inglés y el chino pueden requerir revisión nativa.",
+
+  "close.title": "Cerrar ventana",
+  "close.desc": "Salir de la aplicación o minimizar a la bandeja del sistema y seguir en segundo plano.",
+  "close.minimize": "Minimizar a la bandeja",
+  "close.quit": "Salir",
+  "close.cancel": "Cancelar",
 };

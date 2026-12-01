@@ -98,4 +98,10 @@ export const ja: Record<MessageKey, string> = {
   "settings.autostartHint": "サインイン後に自動で起動します",
   "settings.trayHint": "ウィンドウを閉じてもタスクトレイで動作を続けます。終了するにはトレイアイコンを右クリックしてください。",
   "settings.translationNote": "英語・中国語以外の翻訳はネイティブによる確認を推奨します。",
+
+  "close.title": "ウィンドウを閉じる",
+  "close.desc": "アプリを終了するか、タスクトレイに最小化してバックグラウンドで実行を続けます。",
+  "close.minimize": "トレイに最小化",
+  "close.quit": "終了",
+  "close.cancel": "キャンセル",
 };

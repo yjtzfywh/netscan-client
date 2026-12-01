@@ -98,4 +98,10 @@ export const pt: Record<MessageKey, string> = {
   "settings.autostartHint": "Inicia o app automaticamente após o login",
   "settings.trayHint": "Fechar a janela mantém o app na bandeja do sistema. Clique com o botão direito no ícone para sair.",
   "settings.translationNote": "Traduções além de inglês e chinês podem precisar de revisão nativa.",
+
+  "close.title": "Fechar janela",
+  "close.desc": "Sair do aplicativo ou minimizar para a bandeja do sistema e continuar em segundo plano.",
+  "close.minimize": "Minimizar para bandeja",
+  "close.quit": "Sair",
+  "close.cancel": "Cancelar",
 };

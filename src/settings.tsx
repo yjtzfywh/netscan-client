@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
+import { invoke } from "@tauri-apps/api/core";
 import { LANGUAGES, translate, type Lang, type MessageKey } from "./i18n";
 
 export type ThemeMode = "light" | "dark" | "system";
@@ -66,11 +66,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("netscan-lang", lang);
   }, [lang]);
 
-  // 读取当前开机自启状态（浏览器环境会失败，忽略即可）
+  // 延迟查询开机自启状态：避免给首屏渲染路径增加额外失败点
   useEffect(() => {
-    void isEnabled()
-      .then(setAutostartState)
-      .catch(() => setAutostartState(false));
+    const timer = setTimeout(() => {
+      invoke<boolean>("get_autostart")
+        .then(setAutostartState)
+        .catch(() => setAutostartState(false));
+    }, 600);
+    return () => clearTimeout(timer);
   }, []);
 
   const value = useMemo<SettingsValue>(
@@ -81,11 +84,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setTheme: setThemeState,
       autostart,
       setAutostart: async (v: boolean) => {
-        if (v) {
-          await enable();
-        } else {
-          await disable();
-        }
+        await invoke("set_autostart", { enabled: v });
         setAutostartState(v);
       },
       t: (k: MessageKey) => translate(lang, k),

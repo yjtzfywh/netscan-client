@@ -98,4 +98,10 @@ export const zhCN: Record<MessageKey, string> = {
   "settings.autostartHint": "登录系统后自动启动本应用",
   "settings.trayHint": "关闭窗口后应用继续在系统托盘运行；右键托盘图标可退出。",
   "settings.translationNote": "除英文与中文外，其余翻译建议由母语者复核。",
+
+  "close.title": "关闭窗口",
+  "close.desc": "选择退出程序，或最小化到系统托盘继续在后台运行。",
+  "close.minimize": "最小化到托盘",
+  "close.quit": "退出程序",
+  "close.cancel": "取消",
 };

@@ -98,4 +98,10 @@ export const ar: Record<MessageKey, string> = {
   "settings.autostartHint": "يشغّل التطبيق تلقائيًا بعد تسجيل الدخول",
   "settings.trayHint": "إغلاق النافذة يبقي التطبيق في علبة النظام. انقر بزر الفأرة الأيمن على الأيقونة للخروج.",
   "settings.translationNote": "قد تحتاج الترجمات غير الإنجليزية والصينية إلى مراجعة من متحدث أصلي.",
+
+  "close.title": "إغلاق النافذة",
+  "close.desc": "الخروج من التطبيق أو التصغير إلى علبة النظام والاستمرار في الخلفية.",
+  "close.minimize": "تصغير إلى العلبة",
+  "close.quit": "خروج",
+  "close.cancel": "إلغاء",
 };

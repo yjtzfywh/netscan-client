@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Channel, invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { MAX_HOSTS, ifaceToCidr, ipToInt, parseIpRange } from "./ipRange";
 import PortScan from "./PortScan";
 import SettingsPanel from "./SettingsPanel";
@@ -22,6 +23,21 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [scanInput, setScanInput] = useState("");
   const [pendingScan, setPendingScan] = useState<string | null>(null);
+  const [showCloseDialog, setShowCloseDialog] = useState(false);
+
+  // 用户点击窗口关闭按钮时，由 Rust 侧发事件，前端弹窗询问
+  useEffect(() => {
+    let alive = true;
+    let unlisten: (() => void) | undefined;
+    void listen("close-requested", () => setShowCloseDialog(true)).then((u) => {
+      if (alive) unlisten = u;
+      else u();
+    });
+    return () => {
+      alive = false;
+      unlisten?.();
+    };
+  }, []);
 
   const loadInterfaces = useCallback(async () => {
     setLoading(true);
@@ -178,6 +194,32 @@ function App() {
         <span>NetScan Client · Tauri 2</span>
         <span>{t("settings.trayHint")}</span>
       </footer>
+
+      {showCloseDialog && (
+        <div className="modal-mask">
+          <div className="modal">
+            <h3>{t("close.title")}</h3>
+            <p className="modal-desc">{t("close.desc")}</p>
+            <div className="modal-actions">
+              <button className="btn secondary" onClick={() => setShowCloseDialog(false)}>
+                {t("close.cancel")}
+              </button>
+              <button
+                className="btn secondary"
+                onClick={() => {
+                  setShowCloseDialog(false);
+                  void invoke("hide_main_window");
+                }}
+              >
+                {t("close.minimize")}
+              </button>
+              <button className="btn primary" onClick={() => void invoke("quit_app")}>
+                {t("close.quit")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

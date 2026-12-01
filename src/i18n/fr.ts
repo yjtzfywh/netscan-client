@@ -98,4 +98,10 @@ export const fr: Record<MessageKey, string> = {
   "settings.autostartHint": "Démarre l'application automatiquement après la connexion",
   "settings.trayHint": "Fermer la fenêtre laisse l'application dans la zone de notification. Clic droit sur l'icône pour quitter.",
   "settings.translationNote": "Les traductions autres que l'anglais et le chinois peuvent nécessiter une relecture native.",
+
+  "close.title": "Fermer la fenêtre",
+  "close.desc": "Quitter l'application ou réduire dans la zone de notification et continuer en arrière-plan.",
+  "close.minimize": "Réduire dans la zone de notification",
+  "close.quit": "Quitter",
+  "close.cancel": "Annuler",
 };

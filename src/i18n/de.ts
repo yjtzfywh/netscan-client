@@ -98,4 +98,10 @@ export const de: Record<MessageKey, string> = {
   "settings.autostartHint": "Startet die App nach der Anmeldung automatisch",
   "settings.trayHint": "Beim Schließen des Fensters läuft die App im Infobereich weiter. Rechtsklick auf das Symbol zum Beenden.",
   "settings.translationNote": "Übersetzungen außer Englisch und Chinesisch sollten muttersprachlich geprüft werden.",
+
+  "close.title": "Fenster schließen",
+  "close.desc": "App beenden oder in den Infobereich minimieren und im Hintergrund weiterlaufen.",
+  "close.minimize": "In Infobereich minimieren",
+  "close.quit": "Beenden",
+  "close.cancel": "Abbrechen",
 };
