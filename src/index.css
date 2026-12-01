@@ -615,6 +615,49 @@ body {
   color: var(--offline);
 }
 
+.status.port-open {
+  background: var(--online-bg);
+  color: var(--online);
+}
+
+.status.port-closed {
+  background: var(--offline-bg);
+  color: var(--offline);
+}
+
+.status.port-filtered {
+  background: var(--loopback-bg);
+  color: var(--loopback-text);
+}
+
+.port-presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.preset-btn {
+  padding: 3px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.preset-btn:hover:not(:disabled) {
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.preset-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .footer {
   display: flex;
   justify-content: space-between;

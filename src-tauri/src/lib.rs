@@ -242,6 +242,124 @@ fn greet(name: &str) -> String {
     format!("Hello, {name}!")
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PortResult {
+    pub ip: String,
+    pub port: u16,
+    /// open = 端口开放；closed = 主机返回拒绝（端口关闭）；filtered = 超时或被过滤
+    pub state: String,
+    pub latency_ms: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PortScanEvent {
+    pub kind: String,
+    pub scanned: usize,
+    pub total: usize,
+    pub result: Option<PortResult>,
+}
+
+const MAX_PROBES: usize = 20000;
+
+/// 对 IP 与端口的笛卡尔组合执行 TCP 连接探测
+#[tauri::command]
+async fn scan_ports(
+    targets: Vec<String>,
+    ports: Vec<u16>,
+    timeout_ms: u32,
+    concurrency: usize,
+    on_event: Channel<PortScanEvent>,
+) -> Result<(), String> {
+    if targets.is_empty() {
+        return Err("目标列表为空".into());
+    }
+    if ports.is_empty() {
+        return Err("端口列表为空".into());
+    }
+
+    let total = targets.len() * ports.len();
+    if total > MAX_PROBES {
+        return Err(format!(
+            "探测组合数 {} 超过上限 {}，请缩小 IP 范围或端口范围",
+            total, MAX_PROBES
+        ));
+    }
+
+    let semaphore = Arc::new(Semaphore::new(concurrency.clamp(1, 512)));
+    let counter = Arc::new(AtomicUsize::new(0));
+    let mut handles = Vec::with_capacity(total);
+
+    for ip in &targets {
+        for port in &ports {
+            let permit = semaphore.clone();
+            let counter = counter.clone();
+            let channel = on_event.clone();
+            let ip = ip.clone();
+            let port = *port;
+            let t = timeout_ms;
+
+            handles.push(tokio::spawn(async move {
+                let _guard = permit.acquire().await;
+                let result = probe_port(&ip, port, t).await;
+                let scanned = counter.fetch_add(1, Ordering::SeqCst) + 1;
+                let _ = channel.send(PortScanEvent {
+                    kind: "result".into(),
+                    scanned,
+                    total,
+                    result: Some(result),
+                });
+            }));
+        }
+    }
+
+    for handle in handles {
+        let _ = handle.await;
+    }
+
+    let _ = on_event.send(PortScanEvent {
+        kind: "done".into(),
+        scanned: total,
+        total,
+        result: None,
+    });
+
+    Ok(())
+}
+
+/// TCP 连接探测单个端口
+async fn probe_port(ip: &str, port: u16, timeout_ms: u32) -> PortResult {
+    let addr = format!("{}:{}", ip, port);
+    let start = std::time::Instant::now();
+
+    let outcome = tokio::time::timeout(
+        std::time::Duration::from_millis(timeout_ms as u64),
+        tokio::net::TcpStream::connect(&addr),
+    )
+    .await;
+
+    let (state, latency) = match outcome {
+        Ok(Ok(_stream)) => {
+            let ms = start.elapsed().as_secs_f64() * 1000.0;
+            ("open", Some(ms))
+        }
+        // 主机返回 RST：主机可达但端口关闭
+        Ok(Err(e)) if e.kind() == std::io::ErrorKind::ConnectionRefused => ("closed", None),
+        // 其余错误（不可达、被过滤等）
+        Ok(Err(_)) => ("filtered", None),
+        // 超时
+        Err(_) => ("filtered", None),
+    };
+
+    PortResult {
+        ip: ip.to_string(),
+        port,
+        state: state.to_string(),
+        latency_ms: latency,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -303,6 +421,28 @@ mod tests {
         assert_eq!(parse_ttl(out), Some(64));
     }
 
+    #[tokio::test]
+    async fn probe_port_detects_open() {
+        // 本地起一个监听，验证 open 判定与延迟采集
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let r = probe_port("127.0.0.1", port, 1000).await;
+        assert_eq!(r.state, "open", "期望 open，实际 {}", r.state);
+        assert!(r.latency_ms.is_some());
+        drop(listener);
+    }
+
+    #[tokio::test]
+    async fn probe_port_detects_unreachable_port() {
+        // 绑定后立即释放，端口应无监听：结果应为 closed 或 filtered，绝不能是 open
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        drop(listener);
+        let r = probe_port("127.0.0.1", port, 800).await;
+        assert_ne!(r.state, "open", "端口已释放，不应判定为 open");
+        assert!(r.latency_ms.is_none());
+    }
+
     #[test]
     fn alive_detection_uses_ascii_ttl() {
         let reply = "来自 8.8.8.8 的回复: 字节=32 时间=20ms TTL=53";
@@ -317,6 +457,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_network_interfaces,
             scan_ip_addresses,
+            scan_ports,
             greet
         ])
         .run(tauri::generate_context!())

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { MAX_HOSTS, ifaceToCidr, ipToInt, parseIpRange } from "./ipRange";
+import PortScan from "./PortScan";
 import type { InterfaceInfo, PingResult, ScanEvent } from "./types";
 
-type Tab = "interfaces" | "scanner";
+type Tab = "interfaces" | "scanner" | "ports";
 type SortKey = "ip" | "status" | "rtt";
 type SortDir = "asc" | "desc";
 type ThemeMode = "light" | "dark" | "system";
@@ -96,6 +97,12 @@ function App() {
             >
               IP 段扫描
             </button>
+            <button
+              className={tab === "ports" ? "tab active" : "tab"}
+              onClick={() => setTab("ports")}
+            >
+              端口探测
+            </button>
           </nav>
 
           <div className="theme-switch" role="group" aria-label="主题模式">
@@ -165,7 +172,7 @@ function App() {
               </div>
             )}
           </section>
-        ) : (
+        ) : tab === "scanner" ? (
           <ScannerPanel
             interfaces={interfaces}
             scanInput={scanInput}
@@ -173,6 +180,8 @@ function App() {
             pendingScan={pendingScan}
             onPendingConsumed={() => setPendingScan(null)}
           />
+        ) : (
+          <PortScan />
         )}
       </main>
 

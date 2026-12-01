@@ -9,7 +9,8 @@
 3. **从网卡直接扫描**：扫描页内可直接选择网卡，按该网卡的子网掩码自动推算网段（如 /24 → 254 个主机）并自动开始探测；也可从"本机网络"卡片点击"扫描此网段"自动扫描。
 4. **结果排序**：点击表头可按 IP、状态、响应时间排序，支持升序 / 降序 / 恢复原始顺序三态切换。
 5. **主题切换**：支持浅色 / 深色 / 跟随系统三种模式，选择持久化保存，跟随系统时会响应系统配色变化。
-6. **只读安全**：仅发送 ICMP Echo 请求，不修改任何网络配置。
+6. **端口探测**：TCP 连接探测，支持 IP 段 × 端口范围组合（如 `192.168.1.0/24` 配 `22,80,443`），区分**开放 / 关闭（主机拒绝）/ 过滤（超时）**三态，可导出 CSV；内置常用端口预设。
+7. **只读安全**：仅发送 ICMP Echo 与 TCP 连接请求，不修改任何网络配置。
 
 ## IP 段输入格式
 
@@ -64,18 +65,23 @@ npm run tauri build
 ```
 netscan-client/
 ├── src/                      # React 前端
-│   ├── App.tsx               # 主界面（本机网络 / IP 段扫描）
-│   ├── ipRange.ts            # IP 段解析工具
+│   ├── App.tsx               # 主界面（本机网络 / IP 段扫描 / 端口探测）
+│   ├── PortScan.tsx          # 端口探测面板
+│   ├── ipRange.ts            # IP 段解析与网卡 CIDR 推算
+│   ├── portRange.ts          # 端口解析与预设
 │   ├── types.ts              # TypeScript 类型定义
-│   └── index.css             # 样式
+│   └── index.css             # 样式（主题变量）
 ├── src-tauri/                # Rust 后端
 │   ├── src/
 │   │   ├── main.rs           # 程序入口
-│   │   └── lib.rs            # Tauri 命令（网卡读取、批量 Ping）
+│   │   └── lib.rs            # 命令：网卡读取 / Ping 扫描 / 端口探测
+│   ├── tauri.linux.conf.json
+│   ├── tauri.macos.conf.json
 │   ├── capabilities/         # Tauri 权限配置
 │   ├── icons/                # 应用图标
 │   ├── tauri.conf.json       # Tauri 应用配置
 │   └── Cargo.toml            # Rust 依赖
+└── .github/workflows/build.yml  # 三平台 CI 构建
 ├── package.json
 ├── vite.config.ts
 └── tsconfig.json
