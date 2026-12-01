@@ -98,6 +98,8 @@ Cross-platform builds run on GitHub Actions (`.github/workflows/build.yml`) — 
 - **Encoding-tolerant parsing.** RTT parsing matches only ASCII fragments (`TTL=`, `ms`), so Chinese Windows GBK output does not break it. Both `时间=12ms` and `time=0.045 ms` (note the space before `ms` on Linux/macOS) are handled.
 - **Tray lifetime.** The tray icon is stored via `app.manage()` — a `TrayIcon` dropped at the end of `setup` would silently disappear.
 - **i18n type safety.** Every locale file is typed as `Record<MessageKey, string>`, so a missing key fails the TypeScript build instead of shipping an untranslated label.
+- **WebView2 sandbox on Windows.** `additionalBrowserArgs` sets `--no-sandbox`. On machines where security software or a hardened policy blocks the WebView2 renderer sandbox, the WebView never finishes initializing: the window opens, stays blank, and Tauri never reaches `setup()` — with no error anywhere. This flag costs nothing here because the app only loads its own bundled local assets and renders no untrusted web content.
+- **Pinned Tauri versions.** `tauri` is pinned to `2.12.7` and `@tauri-apps/api` to `2.12.5`. The 2.13 line introduced unbundled GStreamer plugin downloads during Linux packaging and is deliberately avoided.
 
 ### Project structure
 
@@ -227,6 +229,8 @@ npm run tauri build  # 生产构建并产出安装包
 - **编码容错**：响应时间解析只匹配 ASCII 片段（`TTL=`、`ms`），因此中文 Windows 的 GBK 输出不会破坏解析；同时兼容 `时间=12ms` 与 `time=0.045 ms`（注意 Linux/macOS 的 `ms` 前有空格）。
 - **托盘生命周期**：托盘对象通过 `app.manage()` 持有——若在 `setup` 末尾被 drop，图标会静默消失。
 - **i18n 类型约束**：每个语言文件都声明为 `Record<MessageKey, string>`，漏译会直接导致 TypeScript 构建失败，而不是上线一个未翻译的标签。
+- **Windows 上的 WebView2 沙箱**：`additionalBrowserArgs` 设置了 `--no-sandbox`。若本机安全软件或加固策略阻止 WebView2 渲染进程沙箱启动，WebView 会**永远停在初始化阶段**——窗口打开但一片空白，Tauri 也不会执行到 `setup()`，且没有任何报错。本应用仅加载自身打包的本地资源、不渲染任何不可信网页，因此该参数不构成额外风险。
+- **Tauri 版本固定**：`tauri` 固定为 `2.12.7`，`@tauri-apps/api` 固定为 `2.12.5`。2.13 系列在 Linux 打包阶段引入了 GStreamer 插件的外部下载，因此刻意避开。
 
 ### 项目结构
 
