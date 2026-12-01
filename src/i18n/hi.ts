@@ -87,6 +87,7 @@ export const hi: Record<MessageKey, string> = {
   "stats.task": "कार्य",
   "stats.noData": "इस अवधि में कोई रिकॉर्ड नहीं",
 
+  "app.windowTitle": "नेटवर्क टूलबॉक्स - स्थानीय IP और सबनेट स्कैन",
   "tray.show": "विंडो दिखाएँ",
   "tray.quit": "बंद करें",
   "settings.title": " सेटिंग्स",

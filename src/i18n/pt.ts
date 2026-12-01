@@ -87,6 +87,7 @@ export const pt: Record<MessageKey, string> = {
   "stats.task": "Tarefa",
   "stats.noData": "Nenhum registro neste período",
 
+  "app.windowTitle": "Caixa de ferramentas de rede - IP local e varredura de sub-rede",
   "tray.show": "Mostrar janela",
   "tray.quit": "Sair",
   "settings.title": "Configurações",

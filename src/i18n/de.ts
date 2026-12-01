@@ -87,6 +87,7 @@ export const de: Record<MessageKey, string> = {
   "stats.task": "Aufgabe",
   "stats.noData": "Keine Einträge in diesem Zeitraum",
 
+  "app.windowTitle": "Netzwerk-Toolbox - Lokale IP und Subnetz-Scan",
   "tray.show": "Fenster anzeigen",
   "tray.quit": "Beenden",
   "settings.title": "Einstellungen",

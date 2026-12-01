@@ -87,6 +87,7 @@ export const ar: Record<MessageKey, string> = {
   "stats.task": "المهمة",
   "stats.noData": "لا توجد سجلات في هذه الفترة",
 
+  "app.windowTitle": "صندوق أدوات الشبكة - IP المحلي وفحص الشبكة الفرعية",
   "tray.show": "إظهار النافذة",
   "tray.quit": "إنهاء",
   "settings.title": "الإعدادات",

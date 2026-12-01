@@ -79,12 +79,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     return undefined;
   }, [theme]);
 
-  // 语言：同步 html lang / dir（阿拉伯语为 RTL），并更新托盘菜单文字
+  // 语言：同步 html lang / dir（阿拉伯语为 RTL），并更新窗口标题与托盘菜单文字
   useEffect(() => {
     document.documentElement.lang = lang;
     const rtl = LANGUAGES.find((l) => l.code === lang)?.rtl === true;
     document.documentElement.dir = rtl ? "rtl" : "ltr";
     localStorage.setItem("netscan-lang", lang);
+    void invoke("set_window_title", { title: translate(lang, "app.windowTitle") }).catch(() => {});
     void invoke("set_tray_labels", {
       show: translate(lang, "tray.show"),
       quit: translate(lang, "tray.quit"),

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "NetScan Client",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "identifier": "com.netscan.client",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "网络工具箱 - 本机 IP 与网段扫描",
+        "title": "Network Toolbox - Local IP & Subnet Scan",
         "width": 1080,
         "height": 760,
         "minWidth": 860,

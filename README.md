@@ -27,7 +27,7 @@ Everything runs locally. No telemetry, no cloud, no account.
 9. **Tray & background** — closing the window hides the app to the system tray so scheduled scans keep running. Left-click the tray icon to restore; the tray menu follows the selected language.
 10. **Close behavior** — Settings lets you choose whether the close button quits the app or minimizes it. In quit mode the dialog offers **Minimize once** (current window only, settings untouched), **Always minimize** (saves minimize as the new default) or **Quit**.
 11. **Launch at startup** — optional autostart, toggleable from Settings.
-12. **10 languages** — English (default), Simplified Chinese, Spanish, Hindi, Arabic, Portuguese, Russian, Japanese, German and French. Arabic switches the layout to RTL automatically.
+12. **10 languages** — English (default), Simplified Chinese, Spanish, Hindi, Arabic, Portuguese, Russian, Japanese, German and French. Arabic switches the layout to RTL automatically. The window title and tray menu follow the selected language.
 13. **Read-only by design** — only ICMP echo and TCP connect requests are sent; no network configuration is ever modified.
 
 ### Input formats
@@ -159,7 +159,7 @@ NetScan Client 是一个本地优先的网络工具。它能列出本机全部�
 9. **托盘常驻** — 关闭窗口后隐藏到系统托盘，定时任务继续运行；左键点击托盘图标恢复窗口，托盘菜单文字跟随当前语言。
 10. **关闭行为** — 在设置页选择关闭按钮是「退出程序」还是「最小化」。选择退出模式时，关闭弹窗提供 **本次最小化**（仅当前窗口，不改设置）、**永久最小化**（把最小化保存为默认）与 **退出程序**。
 11. **开机自启** — 可选，在设置页一键开关。
-12. **10 种语言** — 英语（默认）、简体中文、西班牙语、印地语、阿拉伯语、葡萄牙语、俄语、日语、德语、法语；阿拉伯语会自动切换为 RTL 布局。
+12. **10 种语言** — 英语（默认）、简体中文、西班牙语、印地语、阿拉伯语、葡萄牙语、俄语、日语、德语、法语；阿拉伯语会自动切换为 RTL 布局。窗口标题与托盘菜单均跟随所选语言。
 13. **只读安全** — 仅发送 ICMP Echo 与 TCP 连接请求，不修改任何网络配置。
 
 ### 输入格式

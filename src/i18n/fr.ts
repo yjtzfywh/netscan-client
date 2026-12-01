@@ -87,6 +87,7 @@ export const fr: Record<MessageKey, string> = {
   "stats.task": "Tâche",
   "stats.noData": "Aucun enregistrement sur cette période",
 
+  "app.windowTitle": "Boîte à outils réseau - IP locale et analyse de sous-réseau",
   "tray.show": "Afficher la fenêtre",
   "tray.quit": "Quitter",
   "settings.title": "Paramètres",

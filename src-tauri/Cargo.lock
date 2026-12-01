@@ -2067,7 +2067,7 @@ dependencies = [
 
 [[package]]
 name = "netscan-client"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "chrono",
  "if-addrs",

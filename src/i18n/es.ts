@@ -87,6 +87,7 @@ export const es: Record<MessageKey, string> = {
   "stats.task": "Tarea",
   "stats.noData": "Sin registros en este periodo",
 
+  "app.windowTitle": "Caja de herramientas de red - IP local y escaneo de subred",
   "tray.show": "Mostrar ventana",
   "tray.quit": "Salir",
   "settings.title": "Ajustes",

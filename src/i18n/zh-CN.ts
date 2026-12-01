@@ -87,6 +87,7 @@ export const zhCN: Record<MessageKey, string> = {
   "stats.task": "任务",
   "stats.noData": "该时间段内没有记录",
 
+  "app.windowTitle": "网络工具箱 - 本机 IP 与网段扫描",
   "tray.show": "显示主窗口",
   "tray.quit": "退出",
   "settings.title": "设置",

@@ -85,6 +85,7 @@ export const en = {
   "stats.task": "Task",
   "stats.noData": "No records in this period",
 
+  "app.windowTitle": "Network Toolbox - Local IP & Subnet Scan",
   "tray.show": "Show window",
   "tray.quit": "Quit",
   "settings.title": "Settings",

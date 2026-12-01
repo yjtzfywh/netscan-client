@@ -87,6 +87,7 @@ export const ru: Record<MessageKey, string> = {
   "stats.task": "Задача",
   "stats.noData": "За этот период записей нет",
 
+  "app.windowTitle": "Сетевой набор инструментов - локальный IP и сканирование подсети",
   "tray.show": "Показать окно",
   "tray.quit": "Выход",
   "settings.title": "Настройки",

@@ -652,6 +652,15 @@ async fn scheduler_loop(app: AppHandle) {
     }
 }
 
+/// 设置主窗口标题（标题栏文字随语言切换）
+#[tauri::command]
+fn set_window_title(app: AppHandle, title: String) -> Result<(), String> {
+    match app.get_webview_window("main") {
+        Some(w) => w.set_title(&title).map_err(|e| e.to_string()),
+        None => Err("window `main` not found".into()),
+    }
+}
+
 /// 关闭行为诊断：仅当设置了 NETSCAN_CLOSE_TRACE 环境变量时才写盘，
 /// 用于验证「按设置执行关闭行为」的分支是否正确，正常使用时不产生任何文件。
 fn close_trace(msg: &str) {
@@ -833,6 +842,7 @@ pub fn run() {
             hide_main_window,
             set_close_behavior,
             set_tray_labels,
+            set_window_title,
             get_autostart,
             set_autostart,
             greet

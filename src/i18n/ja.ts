@@ -87,6 +87,7 @@ export const ja: Record<MessageKey, string> = {
   "stats.task": "タスク",
   "stats.noData": "この期間の記録はありません",
 
+  "app.windowTitle": "ネットワークツールボックス - ローカル IP とサブネットスキャン",
   "tray.show": "ウィンドウを表示",
   "tray.quit": "終了",
   "settings.title": "設定",
