@@ -1,0 +1,109 @@
+name: build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ''
+            artifact: windows-x64
+          - platform: ubuntu-22.04
+            args: ''
+            artifact: linux-x64
+          - platform: macos-latest
+            args: '--target aarch64-apple-darwin'
+            artifact: macos-arm64
+          - platform: macos-latest
+            args: '--target x86_64-apple-darwin'
+            artifact: macos-x64
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Linux 系统依赖
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装 Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: 安装前端依赖
+        run: npm ci
+
+      - name: 构建 Tauri 应用
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: ${{ matrix.args }}
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: netscan-${{ matrix.artifact }}
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle
+            src-tauri/target/*/release/bundle
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下载全部平台产物
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: 创建 Draft Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          name: NetScan Client ${{ github.ref_name }}
+          files: artifacts/**/*
+          body: |
+            ## NetScan Client ${{ github.ref_name }}
+
+            基于 Tauri 2 + React + Rust 的网络工具箱客户端。
+
+            ### 功能
+            - 本机网卡 IP 查看（IPv4/IPv6、子网掩码、广播地址）
+            - IP 段批量 ICMP 探测（CIDR / 起止范围 / 通配符 / 列表）
+            - 按网卡掩码自动推算网段并扫描
+            - 结果按 IP / 状态 / 响应时间三态排序，可导出 CSV
+            - 浅色 / 深色 / 跟随系统主题
+
+            ### 下载说明
+            | 平台 | 文件 |
+            |------|------|
+            | Windows | `.exe`（NSIS 安装包）/ `.msi` |
+            | macOS (Apple Silicon) | `aarch64.dmg` |
+            | macOS (Intel) | `x64.dmg` |
+            | Linux | `.deb` / `.AppImage` |

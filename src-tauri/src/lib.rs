@@ -133,9 +133,24 @@ async fn scan_ip_addresses(
 }
 
 /// 调用系统 ping 命令探测单个 IP，无需管理员权限
+/// 各平台参数差异：
+///   Windows: `-n <次数> -w <超时毫秒>`
+///   Linux:   `-c <次数> -W <超时秒数，整数>`
+///   macOS:   `-c <次数> -W <超时毫秒>`
 async fn ping_one(ip: &str, timeout_ms: u32) -> PingResult {
     let mut command = Command::new("ping");
+
+    #[cfg(target_os = "windows")]
     command.args(["-n", "1", "-w", &timeout_ms.to_string(), ip]);
+
+    #[cfg(target_os = "linux")]
+    {
+        let timeout_s = timeout_ms.div_ceil(1000).max(1).to_string();
+        command.args(["-c", "1", "-W", &timeout_s, ip]);
+    }
+
+    #[cfg(target_os = "macos")]
+    command.args(["-c", "1", "-W", &timeout_ms.to_string(), ip]);
 
     #[cfg(windows)]
     command.as_std_mut().creation_flags(CREATE_NO_WINDOW);
@@ -165,17 +180,40 @@ fn parse_rtt(stdout: &str) -> Option<f64> {
         if bytes[i] != b'm' || bytes[i + 1] != b's' {
             continue;
         }
-        let mut start = i;
+
+        // ms 前可能有空格（Linux/macOS 输出 "time=0.045 ms"）
+        let mut num_end = i;
+        while num_end > 0 && bytes[num_end - 1] == b' ' {
+            num_end -= 1;
+        }
+
+        // 向前收集数字与小数点
+        let mut start = num_end;
         while start > 0 && (bytes[start - 1].is_ascii_digit() || bytes[start - 1] == b'.') {
             start -= 1;
         }
-        if start >= i || start == 0 {
+        if start >= num_end || start < 2 {
             continue;
         }
-        match bytes[start - 1] {
-            // 常规格式："时间=12ms" / "time=12ms"
+
+        // 跳过数字前的空格，定位连接符
+        let mut sep = start;
+        while sep > 0 && bytes[sep - 1] == b' ' {
+            sep -= 1;
+        }
+        if sep < 2 {
+            continue;
+        }
+
+        // 连接符前必须是紧贴的字母，排除 "平均 = 0ms" 这类统计行
+        if bytes[sep - 2] == b' ' || bytes[sep - 2] == b'\t' {
+            continue;
+        }
+
+        match bytes[sep - 1] {
+            // 常规格式："时间=12ms" / "time=12ms" / "time=0.045 ms"
             b'=' => {
-                if let Ok(s) = std::str::from_utf8(&bytes[start..i]) {
+                if let Ok(s) = std::str::from_utf8(&bytes[start..num_end]) {
                     if let Ok(v) = s.parse::<f64>() {
                         return Some(v);
                     }
@@ -243,6 +281,25 @@ mod tests {
     fn parse_ttl_timeout_has_none() {
         let out = "请求超时。";
         assert_eq!(parse_ttl(out), None);
+    }
+
+    #[test]
+    fn parse_rtt_linux_macos_format() {
+        // Linux/macOS 输出：time 与 ms 之间有空格
+        let out = "64 bytes from 8.8.8.8: icmp_seq=1 ttl=53 time=23.4 ms";
+        assert_eq!(parse_rtt(out), Some(23.4));
+    }
+
+    #[test]
+    fn parse_rtt_linux_sub_millisecond() {
+        let out = "64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.045 ms";
+        assert_eq!(parse_rtt(out), Some(0.045));
+    }
+
+    #[test]
+    fn parse_ttl_linux_lowercase() {
+        let out = "64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.045 ms";
+        assert_eq!(parse_ttl(out), Some(64));
     }
 
     #[test]
